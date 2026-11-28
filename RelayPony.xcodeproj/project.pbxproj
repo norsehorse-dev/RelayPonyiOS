@@ -1,0 +1,722 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		113F65D22FF0382400670FAD /* RelayPonyKit in Frameworks */ = {isa = PBXBuildFile; productRef = 113F65D12FF0382400670FAD /* RelayPonyKit */; };
+		113F65D72FF04CC900670FAD /* PairSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113F65D42FF04CC900670FAD /* PairSheet.swift */; };
+		113F65D82FF04CC900670FAD /* QRImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113F65D52FF04CC900670FAD /* QRImage.swift */; };
+		113F65D92FF04CC900670FAD /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113F65D62FF04CC900670FAD /* QRScannerView.swift */; };
+		113F65DD2FF061EE00670FAD /* FilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113F65DB2FF061EE00670FAD /* FilesView.swift */; };
+		113F65DE2FF061EE00670FAD /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113F65DA2FF061EE00670FAD /* Brand.swift */; };
+		113F65DF2FF061EE00670FAD /* RadarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113F65DC2FF061EE00670FAD /* RadarView.swift */; };
+		113F65E12FF06A9400670FAD /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113F65E02FF06A9400670FAD /* OnboardingView.swift */; };
+		1141B3FD2FF4456D0021D24C /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1141B3FC2FF4456D0021D24C /* LocalizationManager.swift */; };
+		1141B3FE2FF4456D0021D24C /* Bundle+SetLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1141B3FB2FF4456D0021D24C /* Bundle+SetLanguage.swift */; };
+		1141B4012FF445DA0021D24C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 1141B3FF2FF445DA0021D24C /* Localizable.strings */; };
+		116546303012F23300FD31A3 /* RelayPonyShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 116546263012F23300FD31A3 /* RelayPonyShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1165463E3012F61E00FD31A3 /* RelayPonyKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1165463D3012F61E00FD31A3 /* RelayPonyKit */; };
+		11A84269305B6F2800C72F45 /* PonyDirect in Frameworks */ = {isa = PBXBuildFile; productRef = DD01AA00000000000000AA03 /* PonyDirect */; };
+		11A8426A305B6F2800C72F45 /* PonyDirect in Frameworks */ = {isa = PBXBuildFile; productRef = DD01AA00000000000000AA02 /* PonyDirect */; };
+		11D127A62FEF79140096FACD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 11D127A22FEF79140096FACD /* Assets.xcassets */; };
+		11D127C82FEF79790096FACD /* README_PHASE4A.md in Resources */ = {isa = PBXBuildFile; fileRef = 11D127C42FEF79790096FACD /* README_PHASE4A.md */; };
+		11D127C92FEF79790096FACD /* README_PHASE4B_I.md in Resources */ = {isa = PBXBuildFile; fileRef = 11D127C52FEF79790096FACD /* README_PHASE4B_I.md */; };
+		11D127CA2FEF79790096FACD /* README_PHASE4B_II.md in Resources */ = {isa = PBXBuildFile; fileRef = 11D127C62FEF79790096FACD /* README_PHASE4B_II.md */; };
+		11D127CB2FEF79790096FACD /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 11D127C22FEF79790096FACD /* README.md */; };
+		11D127CC2FEF79790096FACD /* README_PHASE3.md in Resources */ = {isa = PBXBuildFile; fileRef = 11D127C32FEF79790096FACD /* README_PHASE3.md */; };
+		11D127CD2FEF79790096FACD /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D127BF2FEF79790096FACD /* SettingsView.swift */; };
+		11D127CE2FEF79790096FACD /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D127BC2FEF79790096FACD /* HomeView.swift */; };
+		11D127CF2FEF79790096FACD /* RelayPonyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D127BD2FEF79790096FACD /* RelayPonyApp.swift */; };
+		11D127D02FEF79790096FACD /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D127BA2FEF79790096FACD /* ContentView.swift */; };
+		11D127D12FEF79790096FACD /* TransferService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D127C02FEF79790096FACD /* TransferService.swift */; };
+		11D127D22FEF79790096FACD /* IdentityModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D127BB2FEF79790096FACD /* IdentityModel.swift */; };
+		11D127D32FEF79790096FACD /* SendFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D127BE2FEF79790096FACD /* SendFlow.swift */; };
+		11DE0A022FF0A0A0000DE001 /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11DE0A012FF0A0A0000DE001 /* Demo.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1165462E3012F23300FD31A3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 11D1276E2FEF78810096FACD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 116546253012F23300FD31A3;
+			remoteInfo = RelayPonyShareExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		116546313012F23300FD31A3 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				116546303012F23300FD31A3 /* RelayPonyShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		113F65D32FF03D2500670FAD /* RelayPony-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "RelayPony-Info.plist"; sourceTree = "<group>"; };
+		113F65D42FF04CC900670FAD /* PairSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairSheet.swift; sourceTree = "<group>"; };
+		113F65D52FF04CC900670FAD /* QRImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRImage.swift; sourceTree = "<group>"; };
+		113F65D62FF04CC900670FAD /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
+		113F65DA2FF061EE00670FAD /* Brand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
+		113F65DB2FF061EE00670FAD /* FilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesView.swift; sourceTree = "<group>"; };
+		113F65DC2FF061EE00670FAD /* RadarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadarView.swift; sourceTree = "<group>"; };
+		113F65E02FF06A9400670FAD /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		1141B3FB2FF4456D0021D24C /* Bundle+SetLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+SetLanguage.swift"; sourceTree = "<group>"; };
+		1141B3FC2FF4456D0021D24C /* LocalizationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationManager.swift; sourceTree = "<group>"; };
+		1141B4002FF445DA0021D24C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		1141B4022FF447AD0021D24C /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		1141B4032FF447B10021D24C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		1141B4042FF447B30021D24C /* hi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hi; path = hi.lproj/Localizable.strings; sourceTree = "<group>"; };
+		1141B4052FF447B60021D24C /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
+		1141B4062FF447B80021D24C /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		1141B4072FF447BA0021D24C /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		116546263012F23300FD31A3 /* RelayPonyShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RelayPonyShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		1165463C3012F2BE00FD31A3 /* RelayPony.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RelayPony.entitlements; sourceTree = "<group>"; };
+		11D127762FEF78810096FACD /* RelayPony.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RelayPony.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		11D127A22FEF79140096FACD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		11D127BA2FEF79790096FACD /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		11D127BB2FEF79790096FACD /* IdentityModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityModel.swift; sourceTree = "<group>"; };
+		11D127BC2FEF79790096FACD /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		11D127BD2FEF79790096FACD /* RelayPonyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayPonyApp.swift; sourceTree = "<group>"; };
+		11D127BE2FEF79790096FACD /* SendFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendFlow.swift; sourceTree = "<group>"; };
+		11D127BF2FEF79790096FACD /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		11D127C02FEF79790096FACD /* TransferService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferService.swift; sourceTree = "<group>"; };
+		11D127C22FEF79790096FACD /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		11D127C32FEF79790096FACD /* README_PHASE3.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README_PHASE3.md; sourceTree = "<group>"; };
+		11D127C42FEF79790096FACD /* README_PHASE4A.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README_PHASE4A.md; sourceTree = "<group>"; };
+		11D127C52FEF79790096FACD /* README_PHASE4B_I.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README_PHASE4B_I.md; sourceTree = "<group>"; };
+		11D127C62FEF79790096FACD /* README_PHASE4B_II.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README_PHASE4B_II.md; sourceTree = "<group>"; };
+		11D127C72FEF79790096FACD /* RelayPonyKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = RelayPonyKit; sourceTree = "<group>"; };
+		11DE0A012FF0A0A0000DE001 /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		116546343012F23300FD31A3 /* Exceptions for "RelayPonyShareExtension" folder in "RelayPonyShareExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 116546253012F23300FD31A3 /* RelayPonyShareExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		116546273012F23300FD31A3 /* RelayPonyShareExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				116546343012F23300FD31A3 /* Exceptions for "RelayPonyShareExtension" folder in "RelayPonyShareExtension" target */,
+			);
+			path = RelayPonyShareExtension;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		116546233012F23300FD31A3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				11A84269305B6F2800C72F45 /* PonyDirect in Frameworks */,
+				1165463E3012F61E00FD31A3 /* RelayPonyKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11D127732FEF78810096FACD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				11A8426A305B6F2800C72F45 /* PonyDirect in Frameworks */,
+				113F65D22FF0382400670FAD /* RelayPonyKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		113F65D02FF0382400670FAD /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		11D1276D2FEF78810096FACD = {
+			isa = PBXGroup;
+			children = (
+				1165463C3012F2BE00FD31A3 /* RelayPony.entitlements */,
+				1141B3FF2FF445DA0021D24C /* Localizable.strings */,
+				113F65D32FF03D2500670FAD /* RelayPony-Info.plist */,
+				11D127C12FEF79790096FACD /* App */,
+				11D127C22FEF79790096FACD /* README.md */,
+				11D127C32FEF79790096FACD /* README_PHASE3.md */,
+				11D127C42FEF79790096FACD /* README_PHASE4A.md */,
+				11D127C52FEF79790096FACD /* README_PHASE4B_I.md */,
+				11D127A22FEF79140096FACD /* Assets.xcassets */,
+				11D127C62FEF79790096FACD /* README_PHASE4B_II.md */,
+				11D127C72FEF79790096FACD /* RelayPonyKit */,
+				116546273012F23300FD31A3 /* RelayPonyShareExtension */,
+				113F65D02FF0382400670FAD /* Frameworks */,
+				11D127772FEF78810096FACD /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		11D127772FEF78810096FACD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				11D127762FEF78810096FACD /* RelayPony.app */,
+				116546263012F23300FD31A3 /* RelayPonyShareExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		11D127C12FEF79790096FACD /* App */ = {
+			isa = PBXGroup;
+			children = (
+				1141B3FB2FF4456D0021D24C /* Bundle+SetLanguage.swift */,
+				1141B3FC2FF4456D0021D24C /* LocalizationManager.swift */,
+				113F65E02FF06A9400670FAD /* OnboardingView.swift */,
+				113F65DA2FF061EE00670FAD /* Brand.swift */,
+				113F65DB2FF061EE00670FAD /* FilesView.swift */,
+				113F65DC2FF061EE00670FAD /* RadarView.swift */,
+				113F65D42FF04CC900670FAD /* PairSheet.swift */,
+				113F65D52FF04CC900670FAD /* QRImage.swift */,
+				113F65D62FF04CC900670FAD /* QRScannerView.swift */,
+				11D127BA2FEF79790096FACD /* ContentView.swift */,
+				11D127BB2FEF79790096FACD /* IdentityModel.swift */,
+				11D127BC2FEF79790096FACD /* HomeView.swift */,
+				11DE0A012FF0A0A0000DE001 /* Demo.swift */,
+				11D127BD2FEF79790096FACD /* RelayPonyApp.swift */,
+				11D127BE2FEF79790096FACD /* SendFlow.swift */,
+				11D127BF2FEF79790096FACD /* SettingsView.swift */,
+				11D127C02FEF79790096FACD /* TransferService.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		116546253012F23300FD31A3 /* RelayPonyShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 116546353012F23300FD31A3 /* Build configuration list for PBXNativeTarget "RelayPonyShareExtension" */;
+			buildPhases = (
+				116546223012F23300FD31A3 /* Sources */,
+				116546233012F23300FD31A3 /* Frameworks */,
+				116546243012F23300FD31A3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				116546273012F23300FD31A3 /* RelayPonyShareExtension */,
+			);
+			name = RelayPonyShareExtension;
+			packageProductDependencies = (
+				1165463D3012F61E00FD31A3 /* RelayPonyKit */,
+				DD01AA00000000000000AA03 /* PonyDirect */,
+			);
+			productName = RelayPonyShareExtension;
+			productReference = 116546263012F23300FD31A3 /* RelayPonyShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		11D127752FEF78810096FACD /* RelayPony */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 11D127992FEF78830096FACD /* Build configuration list for PBXNativeTarget "RelayPony" */;
+			buildPhases = (
+				11D127722FEF78810096FACD /* Sources */,
+				11D127732FEF78810096FACD /* Frameworks */,
+				11D127742FEF78810096FACD /* Resources */,
+				116546313012F23300FD31A3 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1165462F3012F23300FD31A3 /* PBXTargetDependency */,
+			);
+			name = RelayPony;
+			packageProductDependencies = (
+				113F65D12FF0382400670FAD /* RelayPonyKit */,
+				DD01AA00000000000000AA02 /* PonyDirect */,
+			);
+			productName = RelayPony;
+			productReference = 11D127762FEF78810096FACD /* RelayPony.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		11D1276E2FEF78810096FACD /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2660;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					116546253012F23300FD31A3 = {
+						CreatedOnToolsVersion = 26.6;
+						LastSwiftMigration = 2660;
+					};
+					11D127752FEF78810096FACD = {
+						CreatedOnToolsVersion = 26.5;
+					};
+				};
+			};
+			buildConfigurationList = 11D127712FEF78810096FACD /* Build configuration list for PBXProject "RelayPony" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				fr,
+				de,
+				hi,
+				es,
+				ja,
+				"pt-BR",
+			);
+			mainGroup = 11D1276D2FEF78810096FACD;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				11D127D42FF035C20096FACD /* XCLocalSwiftPackageReference "RelayPonyKit" */,
+				DD01AA00000000000000AA01 /* XCLocalSwiftPackageReference "../PonyDirect" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 11D127772FEF78810096FACD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				11D127752FEF78810096FACD /* RelayPony */,
+				116546253012F23300FD31A3 /* RelayPonyShareExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		116546243012F23300FD31A3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11D127742FEF78810096FACD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				11D127A62FEF79140096FACD /* Assets.xcassets in Resources */,
+				11D127C82FEF79790096FACD /* README_PHASE4A.md in Resources */,
+				11D127C92FEF79790096FACD /* README_PHASE4B_I.md in Resources */,
+				1141B4012FF445DA0021D24C /* Localizable.strings in Resources */,
+				11D127CA2FEF79790096FACD /* README_PHASE4B_II.md in Resources */,
+				11D127CB2FEF79790096FACD /* README.md in Resources */,
+				11D127CC2FEF79790096FACD /* README_PHASE3.md in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		116546223012F23300FD31A3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11D127722FEF78810096FACD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				11D127CD2FEF79790096FACD /* SettingsView.swift in Sources */,
+				11D127CE2FEF79790096FACD /* HomeView.swift in Sources */,
+				11DE0A022FF0A0A0000DE001 /* Demo.swift in Sources */,
+				11D127CF2FEF79790096FACD /* RelayPonyApp.swift in Sources */,
+				11D127D02FEF79790096FACD /* ContentView.swift in Sources */,
+				11D127D12FEF79790096FACD /* TransferService.swift in Sources */,
+				11D127D22FEF79790096FACD /* IdentityModel.swift in Sources */,
+				113F65D72FF04CC900670FAD /* PairSheet.swift in Sources */,
+				113F65D82FF04CC900670FAD /* QRImage.swift in Sources */,
+				113F65D92FF04CC900670FAD /* QRScannerView.swift in Sources */,
+				11D127D32FEF79790096FACD /* SendFlow.swift in Sources */,
+				113F65DD2FF061EE00670FAD /* FilesView.swift in Sources */,
+				1141B3FD2FF4456D0021D24C /* LocalizationManager.swift in Sources */,
+				1141B3FE2FF4456D0021D24C /* Bundle+SetLanguage.swift in Sources */,
+				113F65E12FF06A9400670FAD /* OnboardingView.swift in Sources */,
+				113F65DE2FF061EE00670FAD /* Brand.swift in Sources */,
+				113F65DF2FF061EE00670FAD /* RadarView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1165462F3012F23300FD31A3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 116546253012F23300FD31A3 /* RelayPonyShareExtension */;
+			targetProxy = 1165462E3012F23300FD31A3 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		1141B3FF2FF445DA0021D24C /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				1141B4002FF445DA0021D24C /* en */,
+				1141B4022FF447AD0021D24C /* fr */,
+				1141B4032FF447B10021D24C /* de */,
+				1141B4042FF447B30021D24C /* hi */,
+				1141B4052FF447B60021D24C /* ja */,
+				1141B4062FF447B80021D24C /* pt-BR */,
+				1141B4072FF447BA0021D24C /* es */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		116546323012F23300FD31A3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = RelayPonyShareExtension/RelayPonyShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4AVJZV35G8;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RelayPonyShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = RelayPony;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 4.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.relaypony.app.RelayPonyShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "RelayPonyShareExtension/RelayPonyShareExtension-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		116546333012F23300FD31A3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = RelayPonyShareExtension/RelayPonyShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4AVJZV35G8;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RelayPonyShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = RelayPony;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 4.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.relaypony.app.RelayPonyShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "RelayPonyShareExtension/RelayPonyShareExtension-Bridging-Header.h";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		11D127972FEF78830096FACD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 4AVJZV35G8;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		11D127982FEF78830096FACD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 4AVJZV35G8;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		11D1279A2FEF78830096FACD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RelayPony.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4AVJZV35G8;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "RelayPony-Info.plist";
+				INFOPLIST_KEY_NSCameraUsageDescription = "RelayPony scans a pairing code to verify the device you're sharing with.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "RelayPony uses the local network to find nearby devices for sending and receiving files.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 4.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.relaypony.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		11D1279B2FEF78830096FACD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RelayPony.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4AVJZV35G8;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "RelayPony-Info.plist";
+				INFOPLIST_KEY_NSCameraUsageDescription = "RelayPony scans a pairing code to verify the device you're sharing with.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "RelayPony uses the local network to find nearby devices for sending and receiving files.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 4.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.relaypony.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		116546353012F23300FD31A3 /* Build configuration list for PBXNativeTarget "RelayPonyShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				116546323012F23300FD31A3 /* Debug */,
+				116546333012F23300FD31A3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		11D127712FEF78810096FACD /* Build configuration list for PBXProject "RelayPony" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				11D127972FEF78830096FACD /* Debug */,
+				11D127982FEF78830096FACD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		11D127992FEF78830096FACD /* Build configuration list for PBXNativeTarget "RelayPony" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				11D1279A2FEF78830096FACD /* Debug */,
+				11D1279B2FEF78830096FACD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		11D127D42FF035C20096FACD /* XCLocalSwiftPackageReference "RelayPonyKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = RelayPonyKit;
+		};
+		DD01AA00000000000000AA01 /* XCLocalSwiftPackageReference "../PonyDirect" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../PonyDirect;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		113F65D12FF0382400670FAD /* RelayPonyKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 11D127D42FF035C20096FACD /* XCLocalSwiftPackageReference "RelayPonyKit" */;
+			productName = RelayPonyKit;
+		};
+		1165463D3012F61E00FD31A3 /* RelayPonyKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 11D127D42FF035C20096FACD /* XCLocalSwiftPackageReference "RelayPonyKit" */;
+			productName = RelayPonyKit;
+		};
+		DD01AA00000000000000AA02 /* PonyDirect */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DD01AA00000000000000AA01 /* XCLocalSwiftPackageReference "../PonyDirect" */;
+			productName = PonyDirect;
+		};
+		DD01AA00000000000000AA03 /* PonyDirect */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DD01AA00000000000000AA01 /* XCLocalSwiftPackageReference "../PonyDirect" */;
+			productName = PonyDirect;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 11D1276E2FEF78810096FACD /* Project object */;
+}

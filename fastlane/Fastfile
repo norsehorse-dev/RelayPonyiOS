@@ -1,0 +1,121 @@
+default_platform(:ios)
+
+before_all do
+  Dotenv.overload("../.env") if File.exist?("../.env")
+end
+
+def asc_api_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    key_filepath: ENV.fetch("ASC_KEY_FILEPATH"),
+    duration: 1200,
+    in_house: false
+  )
+end
+
+platform :ios do
+  desc "Capture raw screenshots on the simulator, then frame them into fastlane/screenshots"
+  lane :screenshots do
+    sh("cd .. && tools/appstore-screenshots.sh")
+    sh("cd .. && ${PYTHON:-$( [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3 )} tools/frame-screenshots.py --platform ios")
+  end
+
+  desc "Re-frame existing raw captures only (no simulator needed)"
+  lane :frame do
+    sh("cd .. && ${PYTHON:-$( [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3 )} tools/frame-screenshots.py --platform ios")
+  end
+
+  desc "Archive and export the App Store ipa to build/RelayPony.ipa (automatic signing via the ASC key)"
+  lane :build do
+    asc_api_key
+    build_app(
+      project: "RelayPony.xcodeproj",
+      scheme: "RelayPony",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build",
+      output_name: "RelayPony.ipa",
+      xcargs: "-allowProvisioningUpdates",
+      export_options: { signingStyle: "automatic", teamID: "4AVJZV35G8" }
+    )
+  end
+
+  desc "Build, then upload the binary, metadata and screenshots to App Store Connect. Pass submit:true to also submit for review"
+  lane :release do |options|
+    asc_api_key
+    build
+    deliver(
+      ipa: "build/RelayPony.ipa",
+      submit_for_review: options[:submit] == true,
+      automatic_release: false,
+      force: true,
+      skip_binary_upload: false,
+      skip_screenshots: false,
+      overwrite_screenshots: true,
+      precheck_include_in_app_purchases: false
+    )
+  end
+
+  desc "Upload metadata and screenshots to an existing version (binary already uploaded, e.g. from Xcode)"
+  lane :listing do |options|
+    asc_api_key
+    deliver(
+      app_version: options[:version] || UI.user_error!("Pass the App Store version, e.g. fastlane listing version:4.0.1"),
+      skip_binary_upload: true,
+      skip_metadata: false,
+      skip_screenshots: false,
+      overwrite_screenshots: true,
+      force: true,
+      submit_for_review: false,
+      precheck_include_in_app_purchases: false
+    )
+  end
+
+  desc "Upload only What's New and promotional text for every locale, nothing else from the listing"
+  lane :whats_new do |options|
+    version = options[:version] || UI.user_error!("Pass the App Store version, e.g. fastlane whats_new version:4.0.1")
+    src = ["metadata", "fastlane/metadata"].map { |d| File.expand_path(d) }.find { |d| Dir.exist?(d) } ||
+      UI.user_error!("fastlane/metadata not found")
+    require "tmpdir"
+    Dir.mktmpdir do |tmp|
+      Dir.children(src).select { |loc| File.directory?(File.join(src, loc)) }.each do |loc|
+        files = %w[release_notes.txt promotional_text.txt].select { |f| File.exist?(File.join(src, loc, f)) }
+        next if files.empty?
+        FileUtils.mkdir_p(File.join(tmp, loc))
+        files.each { |f| FileUtils.cp(File.join(src, loc, f), File.join(tmp, loc, f)) }
+      end
+      UI.message("Uploading only: #{Dir.glob(File.join(tmp, "*", "*")).map { |f| f.sub(tmp + "/", "") }.sort.join(", ")}")
+      asc_api_key
+      deliver(
+        app_version: version,
+        metadata_path: tmp,
+        skip_binary_upload: true,
+        skip_screenshots: true,
+        skip_app_version_update: true,
+        force: true,
+        precheck_include_in_app_purchases: false
+      )
+    end
+  end
+
+  desc "Upload only metadata (no binary, no screenshots)"
+  lane :metadata do |options|
+    version = options[:version] || UI.user_error!("Pass the App Store version, e.g. fastlane metadata version:4.0.1")
+    asc_api_key
+    deliver(app_version: version, skip_binary_upload: true, skip_screenshots: true, force: true, precheck_include_in_app_purchases: false)
+  end
+
+  desc "Upload only the screenshots to the version being edited in App Store Connect"
+  lane :upload_screenshots do
+    asc_api_key
+    deliver(
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: false,
+      overwrite_screenshots: true,
+      force: true,
+      precheck_include_in_app_purchases: false
+    )
+  end
+end

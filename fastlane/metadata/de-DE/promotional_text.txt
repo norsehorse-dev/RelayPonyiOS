@@ -1,0 +1,1 @@
+Geräte einmal per QR-Code oder Wortcode koppeln. Dann Fotos, Videos, Ordner, Text und Links Ende-zu-Ende-verschlüsselt zwischen ihnen senden. Kein Konto, keine Cloud.

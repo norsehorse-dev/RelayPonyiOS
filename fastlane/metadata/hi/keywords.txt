@@ -1,0 +1,1 @@
+send,share,airdrop,wifi,photo,video,p2p,offline,folder,secure,zip,link,भेजें,शेयर,फोटो,फोन,e2ee

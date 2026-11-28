@@ -1,0 +1,1 @@
+send,share,airdrop,wifi,photo,video,folder,p2p,secure,nearby,offline,local,sync,zip,link,e2ee
