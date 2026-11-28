@@ -152,8 +152,8 @@
 "Strip metadata from your files" = "Metadaten aus deinen Dateien entfernen";
 "See the full pony family" = "Die ganze Pony-Familie ansehen";
 "Every NorseHorse app in one place" = "Alle NorseHorse-Apps an einem Ort";
-"Protocol & crypto core on GitHub" = "Protokoll und Krypto-Kern auf GitHub";
-"Open source (Apache-2.0). Inspect the protocol" = "Quelloffen (Apache-2.0). Prüfe das Protokoll";
+"Source code on GitHub" = "Quellcode auf GitHub";
+"Open source (Apache-2.0). The full app" = "Quelloffen (Apache-2.0). Die ganze App";
 "More from NorseHorse" = "Mehr von NorseHorse";
 "Other apps from the same developer." = "Weitere Apps desselben Entwicklers.";
 "Relay server" = "Relay-Server";
@@ -361,3 +361,4 @@
 "Not on this network" = "Nicht in diesem Netzwerk";
 "%@ isn't on this network, and Local network only is on." = "%@ ist nicht in diesem Netzwerk, und „Nur lokales Netzwerk“ ist an.";
 "Word codes go through the relay, so they are off while Local network only is on. Pair with a QR code instead." = "Wortcodes laufen über das Relay und sind daher aus, solange „Nur lokales Netzwerk“ an ist. Kopple stattdessen per QR-Code.";
+"NFC tags that send webhooks" = "NFC-Tags, die Webhooks senden";

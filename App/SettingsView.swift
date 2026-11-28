@@ -138,11 +138,14 @@ struct SettingsView: View {
                 Link(destination: URL(string: "https://scrubpony.app")!) {
                     iconRow("ScrubPony", "Strip metadata from your files", "eraser.fill", .pink)
                 }
+                Link(destination: URL(string: "https://tappony.app")!) {
+                    iconRow("TapPony", "NFC tags that send webhooks", "sensor.tag.radiowaves.forward.fill", .blue)
+                }
                 Link(destination: URL(string: "https://pony.norsehor.se")!) {
                     iconRow("See the full pony family", "Every NorseHorse app in one place", "square.grid.2x2.fill", .indigo)
                 }
-                Link(destination: URL(string: "https://github.com/norsehorse-dev/RelayPonyCore")!) {
-                    iconRow("Protocol & crypto core on GitHub", "Open source (Apache-2.0). Inspect the protocol", "chevron.left.forwardslash.chevron.right", .primary)
+                Link(destination: URL(string: "https://github.com/norsehorse-dev/RelayPonyiOS")!) {
+                    iconRow("Source code on GitHub", "Open source (Apache-2.0). The full app", "chevron.left.forwardslash.chevron.right", .primary)
                 }
             } header: {
                 Text("More from NorseHorse")

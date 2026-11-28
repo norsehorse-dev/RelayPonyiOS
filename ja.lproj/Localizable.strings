@@ -152,8 +152,8 @@
 "Strip metadata from your files" = "ファイルからメタデータを除去";
 "See the full pony family" = "ポニーファミリー全体を見る";
 "Every NorseHorse app in one place" = "NorseHorse のすべてのアプリを一か所で";
-"Protocol & crypto core on GitHub" = "GitHub のプロトコルと暗号コア";
-"Open source (Apache-2.0). Inspect the protocol" = "オープンソース (Apache-2.0)。プロトコルを確認";
+"Source code on GitHub" = "GitHub のソースコード";
+"Open source (Apache-2.0). The full app" = "オープンソース (Apache-2.0)。アプリ全体";
 "More from NorseHorse" = "NorseHorse の他の作品";
 "Other apps from the same developer." = "同じ開発者による他のアプリ。";
 "Relay server" = "リレーサーバー";
@@ -360,3 +360,4 @@
 "Not on this network" = "このネットワークにありません";
 "%@ isn't on this network, and Local network only is on." = "%@ はこのネットワークにありません。「ローカルネットワークのみ」がオンです。";
 "Word codes go through the relay, so they are off while Local network only is on. Pair with a QR code instead." = "単語コードはリレーを経由するため、「ローカルネットワークのみ」がオンの間は使えません。QRコードでペア設定してください。";
+"NFC tags that send webhooks" = "Webhook を送信する NFC タグ";
