@@ -605,7 +605,8 @@ final class TransferService: ObservableObject {
 
     private var deviceName: String {
         let stored = FileTrustStore.cleanName(UserDefaults.standard.string(forKey: "deviceName") ?? "")
-        return stored.isEmpty ? "iPhone" : stored
+        if !stored.isEmpty { return stored }
+        return UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
     }
 
     private var inboxDirectory: URL {
@@ -754,7 +755,8 @@ final class TransferService: ObservableObject {
         guard browser == nil else { return }
         let browser = BonjourBrowser()
         browser.start(onPeers: { peers in
-            Task { @MainActor in self.discoveredPeers = peers }
+            // Bonjour reports this device's own advertisement too; it is never a peer (#6).
+            Task { @MainActor in self.discoveredPeers = peers.filter { $0.recipientHandle != self.handle } }
         })
         self.browser = browser
     }

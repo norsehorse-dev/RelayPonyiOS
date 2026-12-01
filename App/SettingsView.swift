@@ -44,7 +44,8 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Device name", text: $deviceName, prompt: Text("My iPhone"))
+                TextField("Device name", text: $deviceName,
+                          prompt: Text(LocalizedStringKey(UIDevice.current.userInterfaceIdiom == .pad ? "My iPad" : "My iPhone")))
                     .textInputAutocapitalization(.words)
             } header: {
                 Text("This device")

@@ -23,11 +23,6 @@
 		11A84269305B6F2800C72F45 /* PonyDirect in Frameworks */ = {isa = PBXBuildFile; productRef = DD01AA00000000000000AA03 /* PonyDirect */; };
 		11A8426A305B6F2800C72F45 /* PonyDirect in Frameworks */ = {isa = PBXBuildFile; productRef = DD01AA00000000000000AA02 /* PonyDirect */; };
 		11D127A62FEF79140096FACD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 11D127A22FEF79140096FACD /* Assets.xcassets */; };
-		11D127C82FEF79790096FACD /* README_PHASE4A.md in Resources */ = {isa = PBXBuildFile; fileRef = 11D127C42FEF79790096FACD /* README_PHASE4A.md */; };
-		11D127C92FEF79790096FACD /* README_PHASE4B_I.md in Resources */ = {isa = PBXBuildFile; fileRef = 11D127C52FEF79790096FACD /* README_PHASE4B_I.md */; };
-		11D127CA2FEF79790096FACD /* README_PHASE4B_II.md in Resources */ = {isa = PBXBuildFile; fileRef = 11D127C62FEF79790096FACD /* README_PHASE4B_II.md */; };
-		11D127CB2FEF79790096FACD /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 11D127C22FEF79790096FACD /* README.md */; };
-		11D127CC2FEF79790096FACD /* README_PHASE3.md in Resources */ = {isa = PBXBuildFile; fileRef = 11D127C32FEF79790096FACD /* README_PHASE3.md */; };
 		11D127CD2FEF79790096FACD /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D127BF2FEF79790096FACD /* SettingsView.swift */; };
 		11D127CE2FEF79790096FACD /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D127BC2FEF79790096FACD /* HomeView.swift */; };
 		11D127CF2FEF79790096FACD /* RelayPonyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D127BD2FEF79790096FACD /* RelayPonyApp.swift */; };
@@ -92,10 +87,6 @@
 		11D127BF2FEF79790096FACD /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		11D127C02FEF79790096FACD /* TransferService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferService.swift; sourceTree = "<group>"; };
 		11D127C22FEF79790096FACD /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		11D127C32FEF79790096FACD /* README_PHASE3.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README_PHASE3.md; sourceTree = "<group>"; };
-		11D127C42FEF79790096FACD /* README_PHASE4A.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README_PHASE4A.md; sourceTree = "<group>"; };
-		11D127C52FEF79790096FACD /* README_PHASE4B_I.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README_PHASE4B_I.md; sourceTree = "<group>"; };
-		11D127C62FEF79790096FACD /* README_PHASE4B_II.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README_PHASE4B_II.md; sourceTree = "<group>"; };
 		11D127C72FEF79790096FACD /* RelayPonyKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = RelayPonyKit; sourceTree = "<group>"; };
 		11DE0A012FF0A0A0000DE001 /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -158,11 +149,7 @@
 				113F65D32FF03D2500670FAD /* RelayPony-Info.plist */,
 				11D127C12FEF79790096FACD /* App */,
 				11D127C22FEF79790096FACD /* README.md */,
-				11D127C32FEF79790096FACD /* README_PHASE3.md */,
-				11D127C42FEF79790096FACD /* README_PHASE4A.md */,
-				11D127C52FEF79790096FACD /* README_PHASE4B_I.md */,
 				11D127A22FEF79140096FACD /* Assets.xcassets */,
-				11D127C62FEF79790096FACD /* README_PHASE4B_II.md */,
 				11D127C72FEF79790096FACD /* RelayPonyKit */,
 				116546273012F23300FD31A3 /* RelayPonyShareExtension */,
 				113F65D02FF0382400670FAD /* Frameworks */,
@@ -315,12 +302,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				11D127A62FEF79140096FACD /* Assets.xcassets in Resources */,
-				11D127C82FEF79790096FACD /* README_PHASE4A.md in Resources */,
-				11D127C92FEF79790096FACD /* README_PHASE4B_I.md in Resources */,
 				1141B4012FF445DA0021D24C /* Localizable.strings in Resources */,
-				11D127CA2FEF79790096FACD /* README_PHASE4B_II.md in Resources */,
-				11D127CB2FEF79790096FACD /* README.md in Resources */,
-				11D127CC2FEF79790096FACD /* README_PHASE3.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -577,7 +559,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = RelayPony.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 4AVJZV35G8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -618,7 +600,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = RelayPony.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 4AVJZV35G8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;

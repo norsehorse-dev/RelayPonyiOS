@@ -362,3 +362,4 @@
 "%@ isn't on this network, and Local network only is on." = "%@ ist nicht in diesem Netzwerk, und „Nur lokales Netzwerk“ ist an.";
 "Word codes go through the relay, so they are off while Local network only is on. Pair with a QR code instead." = "Wortcodes laufen über das Relay und sind daher aus, solange „Nur lokales Netzwerk“ an ist. Kopple stattdessen per QR-Code.";
 "NFC tags that send webhooks" = "NFC-Tags, die Webhooks senden";
+"My iPad" = "Mein iPad";
