@@ -1,1 +1,1 @@
-Pair your devices once with a QR or word code. Then send photos, videos, folders, text and links between them, encrypted end to end. No account, no cloud.
+Now with post-quantum encryption. Pair your devices once, then send photos, videos, folders, text and links between them, encrypted end to end. No account, no cloud.

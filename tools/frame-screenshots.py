@@ -11,9 +11,10 @@ fastlane/metadata/android/<play-locale>/images/phoneScreenshots/<n>.png at the c
 Tablet captures under build/screenshots/tablet/<play-locale>/ (landscape, from a tablet AVD) are
 framed with a side-by-side layout into both sevenInchScreenshots/ and tenInchScreenshots/.
 
-iOS reads build/screenshots/<device>/<locale>/<n>_<screen>.png (device: iphone, ipad) and writes
-fastlane/screenshots/<locale>/<device>-<n>_<screen>.png at the capture's size, which is what
-deliver expects for each display class.
+iOS reads build/screenshots/<device>/<locale>/<n>_<screen>.png (device: iphone, ipad, duo-outer,
+duo-inner) and writes fastlane/screenshots/<locale>/<device>-<n>_<screen>.png at the capture's
+size, which is what deliver expects for each display class. The iPhone Duo's inner capture is
+turned upright if needed and brought to exactly 2853 x 2007 first.
 
 Needs Pillow. On macOS the text is rendered by tools/render-text.swift (compiled once into
 build/) with the system font and the system text engine, so every script is shaped and wrapped
@@ -343,8 +344,20 @@ def draw_text_native(canvas, binary, headline, sub, margin, text_w, scale, y):
     return y
 
 
-def frame_one(raw_path, out_path, lang, screen, tablet, native):
+# iPhone Duo App Store sizes. The inner capture arrives a pixel short each way.
+DUO_OUTER = (1398, 2034)
+DUO_INNER = (2853, 2007)
+
+
+def frame_one(raw_path, out_path, lang, screen, tablet, native, kind=None):
     shot = Image.open(raw_path).convert("RGB")
+    if kind == "duo-inner":
+        if shot.height > shot.width:
+            shot = shot.rotate(-90, expand=True)
+        if shot.size != DUO_INNER:
+            shot = shot.resize(DUO_INNER, Image.LANCZOS)
+    elif kind == "duo-outer" and shot.size != DUO_OUTER:
+        sys.exit("%s is %dx%d, not %dx%d: capture the outer set with the Duo folded" % ((raw_path,) + shot.size + DUO_OUTER))
     W, H = shot.size
     canvas = gradient(W, H).convert("RGBA")
 
@@ -354,7 +367,7 @@ def frame_one(raw_path, out_path, lang, screen, tablet, native):
 
     landscape = W > H
     if landscape:
-        return frame_landscape(canvas, shot, out_path, lang, headline, sub, native)
+        return frame_landscape(canvas, shot, out_path, lang, headline, sub, native, kind)
 
     # Type scale from the canvas width; tablets get relatively smaller type.
     scale = W / 1080.0 * (0.72 if tablet else 1.0)
@@ -375,6 +388,9 @@ def frame_one(raw_path, out_path, lang, screen, tablet, native):
     fx = (W - frame_w) // 2
     fy = text_bottom
     radius = int(frame_w * (0.045 if tablet else 0.085))
+    if kind == "duo-outer":
+        # The closed Duo is shorter and squarer than a phone, with tighter corners.
+        radius = int(frame_w * 0.07)
 
     # Soft shadow under the frame.
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -395,8 +411,9 @@ def frame_one(raw_path, out_path, lang, screen, tablet, native):
     return (W, H)
 
 
-def frame_landscape(canvas, shot, out_path, lang, headline, sub, native):
-    """Landscape tablets: text in a left column, the device frame on the right, both centred."""
+def frame_landscape(canvas, shot, out_path, lang, headline, sub, native, kind=None):
+    """Landscape tablets and the open iPhone Duo: text in a left column, the device frame on the
+    right, both centred."""
     W, H = shot.size
     margin = int(W * 0.05)
     col_w = int(W * 0.35)
@@ -416,7 +433,14 @@ def frame_landscape(canvas, shot, out_path, lang, headline, sub, native):
 
     bezel = int(W * 0.012)
     radius = int(W * 0.03)
+    if kind == "duo-inner":
+        # The open Duo has a thinner border and smaller corners than a tablet.
+        bezel = int(W * 0.009)
+        radius = int(W * 0.022)
     frame_w = int(W * 0.60)
+    if kind == "duo-inner":
+        # Keep the whole device on the canvas, with the same margin on the right as on the left.
+        frame_w = int(W * 0.53)
     screen_w = frame_w - 2 * bezel
     screen_h = int(screen_w * H / W)
     frame_h = screen_h + 2 * bezel
@@ -494,7 +518,7 @@ def run_android(raw_root, out_root, native):
 
 def run_ios(raw_root, out_root, native):
     done = 0
-    for device in ("iphone", "ipad"):
+    for device in ("iphone", "ipad", "duo-outer", "duo-inner"):
         device_root = os.path.join(raw_root, device)
         if not os.path.isdir(device_root):
             continue
@@ -505,7 +529,8 @@ def run_ios(raw_root, out_root, native):
             lang = LOCALE_LANG[locale]
             for n, screen, path in captures(folder):
                 out = os.path.join(out_root, locale, "%s-%d_%s.png" % (device, n, screen))
-                size = frame_one(path, out, lang, screen, tablet=(device == "ipad"), native=native)
+                size = frame_one(path, out, lang, screen, tablet=(device == "ipad"), native=native,
+                                 kind=device if device.startswith("duo-") else None)
                 print("%s/%s-%d_%s.png (%dx%d)" % (locale, device, n, screen, size[0], size[1]))
                 done += 1
     return done

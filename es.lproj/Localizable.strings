@@ -209,7 +209,7 @@
 "To pair with another device, tap the pair icon at the top of any screen. Pair once and you can send to each other any time." = "Para emparejar con otro dispositivo, toca el icono de emparejar en la parte superior de cualquier pantalla. Empareja una vez y podrán enviarse archivos entre sí cuando quieran.";
 "QR code" = "Código QR";
 "Scan" = "Escanear";
-"Word code" = "Código de palabras";
+"Word code" = "Palabras";
 "Pairing QR" = "QR de emparejamiento";
 "Code expires in %@" = "El código caduca en %@";
 "New code" = "Nuevo código";
@@ -220,7 +220,7 @@
 "Open Settings" = "Abrir Ajustes";
 "Your code" = "Tu código";
 "on %@" = "en %@";
-"Type this on the other device under Pair, Word code. It works once, for 10 minutes." = "Escríbelo en el otro dispositivo en Emparejar, Código de palabras. Funciona una vez, durante 10 minutos.";
+"Type this on the other device under Pair, Word code. It works once, for 10 minutes." = "Escríbelo en el otro dispositivo en Emparejar, Palabras. Funciona una vez, durante 10 minutos.";
 "Waiting for the other device…" = "Esperando al otro dispositivo…";
 "Try again" = "Reintentar";
 "No camera, or not in the same room? One device shows a short code and the other types it in." = "¿Sin cámara o no están en la misma sala? Un dispositivo muestra un código corto y el otro lo escribe.";

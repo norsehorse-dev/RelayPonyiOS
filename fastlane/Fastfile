@@ -21,6 +21,11 @@ platform :ios do
     sh("cd .. && ${PYTHON:-$( [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3 )} tools/frame-screenshots.py --platform ios")
   end
 
+  desc "Capture the iPhone Duo outer-display screenshots (restarts the Duo simulator, which folds it)"
+  lane :duo do
+    sh("cd .. && tools/appstore-screenshots.sh --duo-outer")
+  end
+
   desc "Re-frame existing raw captures only (no simulator needed)"
   lane :frame do
     sh("cd .. && ${PYTHON:-$( [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3 )} tools/frame-screenshots.py --platform ios")
