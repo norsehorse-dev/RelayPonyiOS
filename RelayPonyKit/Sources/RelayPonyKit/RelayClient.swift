@@ -40,6 +40,14 @@ public final class RelayClient: @unchecked Sendable {
         return Info(version: o["version"] as? String ?? "", features: Set(o["features"] as? [String] ?? []))
     }
 
+    /// Whether this relay has mailboxes: true or false once it has answered, nil when it couldn't
+    /// be reached. A 1.x relay answers the `info` op with an error, which reads as false.
+    public func hasMailboxes() async -> Bool? {
+        guard let o = await post(["op": "info"]) else { return nil }
+        guard o["ok"] as? Bool == true else { return false }
+        return (o["features"] as? [String] ?? []).contains("mbox")
+    }
+
     public func mboxSend(_ mailbox: String, payload: Data) async throws {
         guard let o = await post(["op": "mbox.send", "to": mailbox, "payload": payload.base64EncodedString()]) else {
             throw RelayError.unreachable

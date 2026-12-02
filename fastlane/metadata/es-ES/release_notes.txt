@@ -1,5 +1,6 @@
-RelayPony 4.2.0 añade el modo Solo red local.
+RelayPony 5.0.0 añade claves poscuánticas.
 
-• Actívalo en Ajustes para detener todas las conexiones al relay y a internet
-• Envía y recibe solo con dispositivos de la misma red
-• Los códigos de palabras están desactivados en este modo, así que empareja con un código QR
+• Los dispositivos emparejados con RelayPony 5 pasan solos al cifrado poscuántico, sin volver a emparejar
+• Nuevo interruptor en Ajustes, Avanzado: Exigir poscuántico
+• Este dispositivo ya no aparece en su propia lista de dispositivos cercanos, y el nombre por defecto dice iPad en un iPad
+• Los dispositivos con RelayPony 3 ya no son compatibles. Actualízalos para emparejar y enviar

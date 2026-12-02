@@ -1,5 +1,6 @@
-RelayPony 4.2.0 adds a local network only mode.
+RelayPony 5.0.0 adds post-quantum keys.
 
-• Turn it on in Settings to stop all relay and internet connections
-• Send and receive only with devices on the same network
-• Word codes are off in this mode, so pair with a QR code
+• Paired devices on RelayPony 5 switch to post-quantum encryption by themselves, with no re-pairing
+• New switch in Settings, Advanced: Require post-quantum
+• This device no longer shows up in its own nearby list, and the default name says iPad on an iPad
+• RelayPony 3 devices are no longer supported. Update them to pair and send

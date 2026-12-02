@@ -10,7 +10,6 @@
 "Camera is off" = "Kamera ist aus";
 "Cancel" = "Abbrechen";
 "Choose your language" = "Wähle deine Sprache";
-"Could not save the pairing. Try again." = "Kopplung konnte nicht gespeichert werden. Versuche es erneut.";
 "Could not save: %@" = "Konnte nicht gesichert werden: %@";
 "Delete" = "Löschen";
 "Delivered, encrypted." = "Zugestellt, verschlüsselt.";
@@ -25,7 +24,6 @@
 "Have the other device scan this to pair. After that they can send to you." = "Lass das andere Gerät dies zum Koppeln scannen. Danach kann es dir senden.";
 "How it works" = "So funktioniert es";
 "Identity not ready" = "Identität nicht bereit";
-"If %@ shows this same code, the connection is verified." = "Wenn %@ denselben Code anzeigt, ist die Verbindung bestätigt.";
 "Key backup, split into shares" = "Schlüssel-Backup, in Teile aufgeteilt";
 "Language" = "Sprache";
 "Listener error: %@" = "Empfangsfehler: %@";
@@ -44,8 +42,6 @@
 "Not discoverable" = "Nicht sichtbar";
 "Not listening" = "Hört nicht zu";
 "OpenPGP for your phone" = "OpenPGP für dein Telefon";
-"Pair this device" = "Dieses Gerät koppeln";
-"Pair with %@" = "Mit %@ koppeln";
 "Pair with %@ first, then send." = "Zuerst mit %@ koppeln, dann senden.";
 "Paired devices" = "Gekoppelte Geräte";
 "Paired devices send the staged files with a tap. Tap an unpaired device to verify and pair, or scan its code." = "Gekoppelte Geräte senden die vorbereiteten Dateien mit einem Tippen. Tippe auf ein nicht gekoppeltes Gerät, um es zu prüfen und zu koppeln, oder scanne seinen Code.";
@@ -76,7 +72,6 @@
 "Soon" = "Bald";
 "System Default" = "Systemstandard";
 "Tap to verify and pair" = "Tippen zum Prüfen und Koppeln";
-"That QR code is not a RelayPony pairing code." = "Dieser QR-Code ist kein RelayPony-Kopplungscode.";
 "This device" = "Dieses Gerät";
 "This device: %@" = "Dieses Gerät: %@";
 "This is your pairing code. When someone wants to send you files, they scan this once." = "Das ist dein Kopplungscode. Wenn dir jemand Dateien senden möchte, scannt er ihn einmal.";
@@ -84,7 +79,6 @@
 "To scan a device's pairing code." = "Um den Kopplungscode eines Geräts zu scannen.";
 "Turn on camera access in Settings to scan a pairing code." = "Aktiviere den Kamerazugriff in den Einstellungen, um einen Kopplungscode zu scannen.";
 "Turn on to let nearby devices send to you" = "Einschalten, damit Geräte in der Nähe dir senden können";
-"Verification code" = "Bestätigungscode";
 "Version" = "Version";
 "You can change this anytime in Settings." = "Du kannst dies jederzeit in den Einstellungen ändern.";
 "You're set up" = "Alles bereit";
@@ -256,10 +250,6 @@
 "Unpair" = "Entkoppeln";
 "Accept from unpaired nearby devices" = "Von ungekoppelten Geräten in der Nähe annehmen";
 "Off by default. When on, any device on your network can send to this one, labelled as not paired." = "Standardmäßig aus. Wenn an, kann jedes Gerät in deinem Netzwerk an dieses senden, gekennzeichnet als nicht gekoppelt.";
-"No unpaired devices nearby right now." = "Derzeit keine ungekoppelten Geräte in der Nähe.";
-"Verify & pair" = "Prüfen und koppeln";
-"Pair by code with a nearby device" = "Per Code mit einem Gerät in der Nähe koppeln";
-"For devices still on RelayPony 3. Both screens show a 6-digit code. A QR code or word code is stronger when the other device has RelayPony 4." = "Für Geräte, die noch RelayPony 3 nutzen. Beide Bildschirme zeigen einen 6-stelligen Code. Ein QR-Code oder Wortcode ist sicherer, wenn das andere Gerät RelayPony 4 hat.";
 "Advanced" = "Erweitert";
 "Make a new inbox" = "Neues Postfach erstellen";
 "Paired devices learn the new inbox the next time you send to them. Until then, sends from them over the internet may not arrive." = "Gekoppelte Geräte erfahren das neue Postfach, wenn du ihnen das nächste Mal etwas sendest. Bis dahin kommen Sendungen von ihnen über das Internet eventuell nicht an.";
@@ -287,10 +277,7 @@
 "The other device sent something unexpected." = "Das andere Gerät hat etwas Unerwartetes gesendet.";
 "The other device sent something unexpected. Try again with a new code." = "Das andere Gerät hat etwas Unerwartetes gesendet. Versuche es mit einem neuen Code erneut.";
 "Can't reach the relay. Check your connection or your relay setting." = "Relay nicht erreichbar. Prüfe deine Verbindung oder deine Relay-Einstellung.";
-"For a device still on RelayPony 3. It pairs one way: that device can send to this one. Update it to RelayPony 4 to pair both ways." = "Für ein Gerät, das noch RelayPony 3 nutzt. Die Kopplung gilt nur in eine Richtung: Jenes Gerät kann an dieses senden. Aktualisiere es auf RelayPony 4, um in beide Richtungen zu koppeln.";
 "On the other device, tap the pair icon, then Scan, and point it at this code." = "Tippe auf dem anderen Gerät auf das Koppeln-Symbol, dann auf Scannen, und richte es auf diesen Code.";
-"Show the current code" = "Aktuellen Code anzeigen";
-"Other device on RelayPony 3? Show the older code" = "Anderes Gerät noch auf RelayPony 3? Älteren Code anzeigen";
 "OK" = "OK";
 "Pair with %@?" = "Mit %@ koppeln?";
 "Waiting for %@" = "Warte auf %@";
@@ -300,7 +287,6 @@
 "Unpaired" = "Entkoppelt";
 "Only confirm if %@ shows this same number. If it isn't right in front of you, cancel and use a word code instead." = "Bestätige nur, wenn %@ dieselbe Zahl anzeigt. Wenn das Gerät nicht direkt vor dir liegt, brich ab und nutze stattdessen einen Wortcode.";
 "Check that %@ shows the same number, then confirm there." = "Prüfe, ob %@ dieselbe Zahl anzeigt, und bestätige dann dort.";
-"%@ is on an older RelayPony, so this pairing is one way: you can send to it. Update it to RelayPony 4 to pair both ways." = "%@ nutzt eine ältere RelayPony-Version, daher gilt diese Kopplung nur in eine Richtung: Du kannst an das Gerät senden. Aktualisiere es auf RelayPony 4, um in beide Richtungen zu koppeln.";
 "You can send to each other now, nearby or over the internet." = "Ihr könnt euch jetzt gegenseitig senden, in der Nähe oder über das Internet.";
 "Pairing was cancelled on the other device." = "Die Kopplung wurde auf dem anderen Gerät abgebrochen.";
 "Pairing was cancelled on %@." = "Die Kopplung wurde auf %@ abgebrochen.";
@@ -379,3 +365,7 @@
 "That device isn't on RelayPony 5 yet, and this device requires post-quantum." = "Dieses Gerät hat noch nicht RelayPony 5, und hier wird Post-Quanten-Sicherheit verlangt.";
 "%@ has a new post-quantum key. The pairing was updated." = "%@ hat einen neuen Post-Quanten-Schlüssel. Die Kopplung wurde aktualisiert.";
 "%@ sent a new post-quantum key. Pair the two again to accept it." = "%@ hat einen neuen Post-Quanten-Schlüssel gesendet. Kopple die beiden Geräte erneut, um ihn anzunehmen.";
+"That code is from RelayPony 3, which can no longer pair with this version. Update RelayPony on the other device, then scan its new code." = "Dieser Code stammt von RelayPony 3 und lässt sich mit dieser Version nicht mehr koppeln. Aktualisiere RelayPony auf dem anderen Gerät und scanne dann den neuen Code.";
+"This pairing can't be used over the internet. Pair the two devices again with a QR code or word code." = "Diese Kopplung funktioniert nicht über das Internet. Kopple die beiden Geräte erneut per QR-Code oder Wortcode.";
+"This pairing with %@ only works on the same network. Pair the two again with a QR code or word code to send over the internet." = "Diese Kopplung mit %@ funktioniert nur im selben Netzwerk. Kopple die beiden erneut per QR-Code oder Wortcode, um über das Internet zu senden.";
+"Your relay server is too old for internet transfers. Update it, or reset the relay server in Advanced. Sending on the same network still works." = "Dein Relay-Server ist zu alt für Übertragungen über das Internet. Aktualisiere ihn oder setze den Relay-Server unter Erweitert zurück. Senden im selben Netzwerk funktioniert weiterhin.";

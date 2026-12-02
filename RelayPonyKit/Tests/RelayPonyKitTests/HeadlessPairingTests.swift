@@ -220,4 +220,13 @@ final class HeadlessPairingTests: XCTestCase {
         let plain = try IdentityBackup.export(passphrase: "pw", identitySecret: id.ageIdentityString, devices: [])
         XCTAssertNil(try IdentityBackup.importBackup(passphrase: "pw", data: plain).inboxId)
     }
+
+    func testRelayPony3Qr_isRefused_andPinsNothing() throws {
+        let relays = FakeRelays()
+        let b = Client("Phone B", relay: "", relays: relays)
+        let oldHandle = X25519Identity.generate().ageRecipient
+        XCTAssertThrowsError(try b.service.onScanned("RP1|01|\(oldHandle)|Old+Phone")) { XCTAssertTrue($0 is OldPairingCodeError) }
+        XCTAssertTrue(b.events.isEmpty)
+        XCTAssertFalse(b.trust.isPinned(oldHandle))
+    }
 }

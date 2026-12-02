@@ -10,7 +10,6 @@
 "Camera is off" = "Camera is off";
 "Cancel" = "Cancel";
 "Choose your language" = "Choose your language";
-"Could not save the pairing. Try again." = "Could not save the pairing. Try again.";
 "Could not save: %@" = "Could not save: %@";
 "Delete" = "Delete";
 "Delivered, encrypted." = "Delivered, encrypted.";
@@ -25,7 +24,6 @@
 "Have the other device scan this to pair. After that they can send to you." = "Have the other device scan this to pair. After that they can send to you.";
 "How it works" = "How it works";
 "Identity not ready" = "Identity not ready";
-"If %@ shows this same code, the connection is verified." = "If %@ shows this same code, the connection is verified.";
 "Key backup, split into shares" = "Key backup, split into shares";
 "Language" = "Language";
 "Listener error: %@" = "Listener error: %@";
@@ -44,8 +42,6 @@
 "Not discoverable" = "Not discoverable";
 "Not listening" = "Not listening";
 "OpenPGP for your phone" = "OpenPGP for your phone";
-"Pair this device" = "Pair this device";
-"Pair with %@" = "Pair with %@";
 "Pair with %@ first, then send." = "Pair with %@ first, then send.";
 "Paired devices" = "Paired devices";
 "Paired devices send the staged files with a tap. Tap an unpaired device to verify and pair, or scan its code." = "Paired devices send the staged files with a tap. Tap an unpaired device to verify and pair, or scan its code.";
@@ -76,7 +72,6 @@
 "Soon" = "Soon";
 "System Default" = "System Default";
 "Tap to verify and pair" = "Tap to verify and pair";
-"That QR code is not a RelayPony pairing code." = "That QR code is not a RelayPony pairing code.";
 "This device" = "This device";
 "This device: %@" = "This device: %@";
 "This is your pairing code. When someone wants to send you files, they scan this once." = "This is your pairing code. When someone wants to send you files, they scan this once.";
@@ -84,7 +79,6 @@
 "To scan a device's pairing code." = "To scan a device's pairing code.";
 "Turn on camera access in Settings to scan a pairing code." = "Turn on camera access in Settings to scan a pairing code.";
 "Turn on to let nearby devices send to you" = "Turn on to let nearby devices send to you";
-"Verification code" = "Verification code";
 "Version" = "Version";
 "You can change this anytime in Settings." = "You can change this anytime in Settings.";
 "You're set up" = "You're set up";
@@ -256,10 +250,6 @@
 "Unpair" = "Unpair";
 "Accept from unpaired nearby devices" = "Accept from unpaired nearby devices";
 "Off by default. When on, any device on your network can send to this one, labelled as not paired." = "Off by default. When on, any device on your network can send to this one, labelled as not paired.";
-"No unpaired devices nearby right now." = "No unpaired devices nearby right now.";
-"Verify & pair" = "Verify & pair";
-"Pair by code with a nearby device" = "Pair by code with a nearby device";
-"For devices still on RelayPony 3. Both screens show a 6-digit code. A QR code or word code is stronger when the other device has RelayPony 4." = "For devices still on RelayPony 3. Both screens show a 6-digit code. A QR code or word code is stronger when the other device has RelayPony 4.";
 "Advanced" = "Advanced";
 "Make a new inbox" = "Make a new inbox";
 "Paired devices learn the new inbox the next time you send to them. Until then, sends from them over the internet may not arrive." = "Paired devices learn the new inbox the next time you send to them. Until then, sends from them over the internet may not arrive.";
@@ -288,10 +278,7 @@
 "The other device sent something unexpected." = "The other device sent something unexpected.";
 "The other device sent something unexpected. Try again with a new code." = "The other device sent something unexpected. Try again with a new code.";
 "Can't reach the relay. Check your connection or your relay setting." = "Can't reach the relay. Check your connection or your relay setting.";
-"For a device still on RelayPony 3. It pairs one way: that device can send to this one. Update it to RelayPony 4 to pair both ways." = "For a device still on RelayPony 3. It pairs one way: that device can send to this one. Update it to RelayPony 4 to pair both ways.";
 "On the other device, tap the pair icon, then Scan, and point it at this code." = "On the other device, tap the pair icon, then Scan, and point it at this code.";
-"Show the current code" = "Show the current code";
-"Other device on RelayPony 3? Show the older code" = "Other device on RelayPony 3? Show the older code";
 "OK" = "OK";
 "Pair with %@?" = "Pair with %@?";
 "Waiting for %@" = "Waiting for %@";
@@ -301,7 +288,6 @@
 "Unpaired" = "Unpaired";
 "Only confirm if %@ shows this same number. If it isn't right in front of you, cancel and use a word code instead." = "Only confirm if %@ shows this same number. If it isn't right in front of you, cancel and use a word code instead.";
 "Check that %@ shows the same number, then confirm there." = "Check that %@ shows the same number, then confirm there.";
-"%@ is on an older RelayPony, so this pairing is one way: you can send to it. Update it to RelayPony 4 to pair both ways." = "%@ is on an older RelayPony, so this pairing is one way: you can send to it. Update it to RelayPony 4 to pair both ways.";
 "You can send to each other now, nearby or over the internet." = "You can send to each other now, nearby or over the internet.";
 "Pairing was cancelled on the other device." = "Pairing was cancelled on the other device.";
 "Pairing was cancelled on %@." = "Pairing was cancelled on %@.";
@@ -380,3 +366,7 @@
 "That device isn't on RelayPony 5 yet, and this device requires post-quantum." = "That device isn't on RelayPony 5 yet, and this device requires post-quantum.";
 "%@ has a new post-quantum key. The pairing was updated." = "%@ has a new post-quantum key. The pairing was updated.";
 "%@ sent a new post-quantum key. Pair the two again to accept it." = "%@ sent a new post-quantum key. Pair the two again to accept it.";
+"That code is from RelayPony 3, which can no longer pair with this version. Update RelayPony on the other device, then scan its new code." = "That code is from RelayPony 3, which can no longer pair with this version. Update RelayPony on the other device, then scan its new code.";
+"This pairing can't be used over the internet. Pair the two devices again with a QR code or word code." = "This pairing can't be used over the internet. Pair the two devices again with a QR code or word code.";
+"This pairing with %@ only works on the same network. Pair the two again with a QR code or word code to send over the internet." = "This pairing with %@ only works on the same network. Pair the two again with a QR code or word code to send over the internet.";
+"Your relay server is too old for internet transfers. Update it, or reset the relay server in Advanced. Sending on the same network still works." = "Your relay server is too old for internet transfers. Update it, or reset the relay server in Advanced. Sending on the same network still works.";

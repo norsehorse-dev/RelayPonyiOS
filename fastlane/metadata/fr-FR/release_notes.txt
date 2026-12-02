@@ -1,5 +1,6 @@
-RelayPony 4.2.0 ajoute le mode Réseau local uniquement.
+RelayPony 5.0.0 ajoute les clés post-quantiques.
 
-• Activez-le dans les Réglages pour couper toutes les connexions au relais et à Internet
-• Envoi et réception uniquement avec les appareils du même réseau
-• Les codes en mots sont désactivés dans ce mode, associez donc par code QR
+• Les appareils associés sous RelayPony 5 passent d'eux-mêmes au chiffrement post-quantique, sans nouvelle association
+• Nouveau réglage dans Réglages, Avancé : Exiger le post-quantique
+• Cet appareil n'apparaît plus dans sa propre liste d'appareils à proximité, et le nom par défaut indique iPad sur un iPad
+• Les appareils sous RelayPony 3 ne sont plus pris en charge. Mettez-les à jour pour associer et envoyer

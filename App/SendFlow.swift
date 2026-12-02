@@ -4,8 +4,8 @@
 //
 //  The 4.0 send flow (plan sections 4.3, 4.4 and 8.1): the Send-to sheet, where a tap on a paired
 //  device sends to it (nearby ones over the LAN, the rest over the internet, with no choice to
-//  make), and the transfer screen with each device's route, progress and Stop. The older 6-digit
-//  verify sheet stays here for Advanced. Mirrors the Android SendToSheet and TransferProgressScreen.
+//  make), and the transfer screen with each device's route, progress and Stop. Mirrors the Android
+//  SendToSheet and TransferProgressScreen.
 //
 
 import SwiftUI
@@ -339,63 +339,5 @@ struct TransferProgressView: View {
         case .internetDirect: return String(localized: "Over the internet, direct", bundle: .language)
         case .internetRelay: return String(localized: "Over the internet, via relay", bundle: .language)
         }
-    }
-}
-
-/// The review-and-confirm step for a device, shown after a discovery tap or a scan. It surfaces the
-/// name, the six-digit verification code derived from both handles, and the full handle. The code is
-/// the same on both devices, so it becomes a true mutual check once the other side shows it too.
-struct VerifySheet: View {
-    let peer: TransferService.ScannedPeer
-    @ObservedObject var service: TransferService
-    let onDone: () -> Void
-
-    var body: some View {
-        VStack(spacing: 18) {
-            Spacer().frame(height: 8)
-            Text("Pair with \(peer.name)")
-                .font(.title2.bold())
-                .multilineTextAlignment(.center)
-
-            VStack(spacing: 6) {
-                Text("Verification code")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Text(peer.sas)
-                    .font(.system(size: 46, weight: .bold, design: .monospaced))
-                    .foregroundStyle(Brand.violet)
-                Text("If \(peer.name) shows this same code, the connection is verified.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-            }
-
-            Text(peer.handle)
-                .font(.caption2.monospaced())
-                .foregroundStyle(.secondary)
-                .textSelection(.enabled)
-                .padding(.horizontal)
-
-            Spacer()
-
-            Button {
-                service.confirmPairing(peer)
-                onDone()
-            } label: {
-                Label("Pair this device", systemImage: "checkmark.shield.fill")
-            }
-            .buttonStyle(GradientButtonStyle())
-
-            Button(role: .cancel) {
-                service.pairStatus = ""
-                onDone()
-            } label: {
-                Text("Cancel").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-        }
-        .padding()
-        .presentationDetents([.medium, .large])
     }
 }

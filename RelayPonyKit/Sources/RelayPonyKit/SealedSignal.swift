@@ -149,29 +149,3 @@ public enum SealedSignal {
         return SignalBlob(kind: kind, from: from, to: to, sessionNonce: nonce, candidates: candidates)
     }
 }
-
-/// Peers seen sending sealed (4.0) WAN signaling. They get sealed blobs only, and plaintext blobs
-/// claiming to be from them are dropped as a downgrade. Kept apart from the trust store so the
-/// pinned model and its backups don't change.
-public final class SealedPeerStore: @unchecked Sendable {
-    public static let shared = SealedPeerStore()
-
-    private let defaults: UserDefaults
-    private let key = "relaypony.sealedPeers"
-    private let lock = NSLock()
-
-    public init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-    }
-
-    public func contains(_ handle: String) -> Bool {
-        lock.lock(); defer { lock.unlock() }
-        return (defaults.stringArray(forKey: key) ?? []).contains(handle)
-    }
-
-    public func mark(_ handle: String) {
-        lock.lock(); defer { lock.unlock() }
-        var set = defaults.stringArray(forKey: key) ?? []
-        if !set.contains(handle) { set.append(handle); defaults.set(set, forKey: key) }
-    }
-}

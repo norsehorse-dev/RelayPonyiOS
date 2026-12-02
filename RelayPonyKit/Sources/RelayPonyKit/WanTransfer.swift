@@ -88,12 +88,11 @@ public final class WanTransfer: ObservableObject {
     /// receiver's per-transfer ceiling, refused up front. Same as Android.
     public static let maxWanSendBytes: Int64 = TransferLimits.maxTransferBytes
 
-    private let sealedPeers: SealedPeerStore
-
-    /// 4.0 private inboxes (PROTOCOL_v3.md section 5). Nil keeps 2.x behaviour.
+    /// Private inboxes (PROTOCOL_v3.md section 5). 5.0 reaches the relay through them only
+    /// (PROTOCOL_v4.md section 7.1): with nil, nothing is polled and nothing can be sent.
     private let routing: InboxRouting?
 
-    /// A sealed message from this device's inbox (or handle queue) that isn't signaling: pairing
+    /// A sealed message from this device's inbox that isn't signaling: pairing
     /// requests and ACKs and inbox announcements, as plaintext. The app hands these to PairingService.
     public var onInboxMessage: (@MainActor (String) -> Void)?
 
@@ -109,6 +108,11 @@ public final class WanTransfer: ObservableObject {
     /// (`.pending`; the app pushes it along) or because the user requires post-quantum and the peer
     /// is a 4.x device (`.classic`). Called after the send is reported failed.
     public var onPqBlocked: (@MainActor (String, PqMode) -> Void)?
+
+    /// 5.0: a send was refused up front because signaling has nowhere to go. `relayOutdated` true
+    /// means this device's relay has no mailboxes (a 1.x relay); false means no inbox is on record
+    /// for the peer, which pairing again fixes. Called after the send is reported failed.
+    public var onRouteBlocked: (@MainActor (_ peer: String, _ relayOutdated: Bool) -> Void)?
 
     /// Keep polling while the pair sheet is up.
     private var held = false
@@ -175,7 +179,6 @@ public final class WanTransfer: ObservableObject {
                 isPinned: @escaping (String) -> Bool,
                 stunHost: String = "api.carrierpony.com",
                 stunPort: UInt16 = 3478,
-                sealedPeers: SealedPeerStore = .shared,
                 routing: InboxRouting? = nil,
                 pq: PqLink = .none) {
         self.pq = pq
@@ -185,14 +188,12 @@ public final class WanTransfer: ObservableObject {
         self.deviceName = deviceName
         self.saveDirectory = saveDirectory
         self.isPinned = isPinned
-        self.sealedPeers = sealedPeers
         self.routing = routing
         let scalar = myScalar
         let handle = myHandle
         self.signaling = RelaySignaling(
             selfHandle: myHandle,
             sealer: { blob in try? SealedSignal.seal(blob, myScalar: scalar, myHandle: handle, pq: pq) },
-            sealedPeer: { peer in sealedPeers.contains(peer) },
             routing: routing
         )
         WanSpool.sweep()
@@ -273,6 +274,19 @@ public final class WanTransfer: ObservableObject {
             sendStatusByPeer[peer] = String(localized: "Couldn't prepare files: not a valid device key")
             onSendPhase?(peer, .failed)
             onSendFinished?(peer, false)
+            return
+        }
+        // 5.0: signaling goes to the peer's inbox and nowhere else. A relay without mailboxes can't
+        // carry it, and a device paired before inboxes existed (or by the old 6-digit check) has
+        // none on record.
+        let outdated = routing?.relayKnownOutdated ?? false
+        if outdated || routing?.routes.route(for: peer) == nil {
+            sendStatusByPeer[peer] = outdated
+                ? String(localized: "Your relay server is too old for internet transfers. Update it, or reset the relay server in Advanced. Sending on the same network still works.")
+                : String(localized: "This pairing can't be used over the internet. Pair the two devices again with a QR code or word code.")
+            onSendPhase?(peer, .failed)
+            onSendFinished?(peer, false)
+            onRouteBlocked?(peer, outdated)
             return
         }
         sendingPeers.insert(peer)
@@ -545,38 +559,19 @@ public final class WanTransfer: ObservableObject {
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
-                let blobs = await self.signaling.poll()
-                await MainActor.run { self.ingest(blobs: blobs, wan: wan) }
-                if let routing = self.routing, await routing.relayHasMailboxes() {
+                if let routing = self.routing, await routing.relayUsable() {
                     let inboxed = await routing.client(for: routing.myRelay()).mboxPoll(routing.myInboxId)
-                    await MainActor.run { for b in inboxed { self.handleSealed(b, viaInbox: true, wan: wan) } }
+                    await MainActor.run { for b in inboxed { self.handleSealed(b, wan: wan) } }
                 }
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
             }
         }
     }
 
-    /// Feed inbound signaling blobs to the path, but only offers from *paired* peers, and arm a
-    /// per-peer relay-receive fallback the first time a paired peer reaches out.
-    private func ingest(blobs: [String], wan: PonyDirectWan) {
-        // Sealed blobs first, so a 4.0 peer is marked before its plaintext duplicate is looked at.
-        let sealedLines = blobs.filter { $0.hasPrefix(RelaySignaling.sealedLinePrefix) }
-        let plainLines = blobs.filter { !$0.hasPrefix(RelaySignaling.sealedLinePrefix) }
-        for line in sealedLines {
-            guard let bytes = signaling.sealedPayload(line) else { continue }
-            handleSealed(bytes, viaInbox: false, wan: wan)
-        }
-        for line in plainLines {
-            guard let b = try? SignalBlob.decode(line), b.to == myHandle else { continue }
-            guard isPinned(b.from) else { continue }   // trust gate: ignore unpaired senders
-            guard !sealedPeers.contains(b.from) else { continue }   // downgrade: this peer seals
-            accept(b, wan: wan)
-        }
-    }
-
-    /// One sealed payload from the handle queue or this device's inbox: open it, then dispatch on
-    /// its plaintext prefix (section 6.1).
-    private func handleSealed(_ bytes: Data, viaInbox: Bool, wan: PonyDirectWan) {
+    /// One sealed payload from this device's inbox: open it, then dispatch on its plaintext prefix
+    /// (section 6.1). Signaling is fed to the path only from a *paired* peer, and the first offer
+    /// arms a per-peer relay-receive fallback.
+    private func handleSealed(_ bytes: Data, wan: PonyDirectWan) {
         guard let identity = try? X25519Identity(ageIdentity: identitySecretKey) else { return }
         // 5.0: a sealed message may be to this device's hybrid key (PROTOCOL_v4.md section 4).
         var identities: [any AgeIdentity] = [identity]
@@ -589,14 +584,7 @@ public final class WanTransfer: ObservableObject {
         // parse() authenticates `from` with the signal MAC, so the trust gate checks a proven sender.
         // It also refuses an RPS2 from a pair that is post-quantum.
         guard let b = try? SealedSignal.parse(plain, myScalar: myScalar, myHandle: myHandle, pq: pq), isPinned(b.from) else { return }
-        if !sealedPeers.contains(b.from) { sealedPeers.mark(b.from) }
-        if let routing {
-            if viaInbox {
-                routing.markPeerUsesMyInbox(b.from)
-            } else if !routing.peerUsesMyInbox(b.from), sendJobs[b.from] == nil, recvJobs[b.from] == nil {
-                announceInbox(to: b.from)   // a 4.0 peer still reaching us by handle: tell it our inbox
-            }
-        }
+        routing?.markPeerUsesMyInbox(b.from)
         accept(b, wan: wan)
     }
 
@@ -605,14 +593,14 @@ public final class WanTransfer: ObservableObject {
         routing?.routes.route(for: peer).map { RelayUrls.base($0.relay) }
     }
 
-    /// Send this device's inbox announcement to `peer` (section 5.3), if the relay has mailboxes.
+    /// Send this device's inbox announcement to `peer` (section 5.3), unless the relay is a 1.x one.
     private func announceInbox(to peer: String) {
-        guard let routing, routing.cachedHasMailboxes, isPinned(peer), let sealed = routing.announcement(peer) else { return }
+        guard let routing, !routing.relayKnownOutdated, isPinned(peer), let sealed = routing.announcement(peer) else { return }
         signaling.sendRaw(sealed, toPeer: peer)
     }
 
-    /// Post an already-sealed message (an unpair notice, say) to `peer`: to its inbox when a route
-    /// is known, otherwise to its handle on this device's relay.
+    /// Post an already-sealed message (an unpair notice, say) to `peer`'s inbox. Dropped when no
+    /// inbox is known for it.
     public func sendSealed(_ sealed: Data, toPeer peer: String) {
         signaling.sendRaw(sealed, toPeer: peer)
     }

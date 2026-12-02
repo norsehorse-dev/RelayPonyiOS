@@ -10,7 +10,6 @@
 "Camera is off" = "कैमरा बंद है";
 "Cancel" = "रद्द करें";
 "Choose your language" = "अपनी भाषा चुनें";
-"Could not save the pairing. Try again." = "पेयरिंग सहेजी नहीं जा सकी। पुनः प्रयास करें।";
 "Could not save: %@" = "सहेजा नहीं जा सका: %@";
 "Delete" = "हटाएँ";
 "Delivered, encrypted." = "पहुँच गया, एन्क्रिप्टेड।";
@@ -25,7 +24,6 @@
 "Have the other device scan this to pair. After that they can send to you." = "पेयर करने के लिए दूसरे डिवाइस से इसे स्कैन कराएँ। उसके बाद वह आपको भेज सकता है।";
 "How it works" = "यह कैसे काम करता है";
 "Identity not ready" = "पहचान तैयार नहीं";
-"If %@ shows this same code, the connection is verified." = "यदि %@ पर यही कोड दिखे, तो कनेक्शन सत्यापित है।";
 "Key backup, split into shares" = "कुंजी बैकअप, हिस्सों में विभाजित";
 "Language" = "भाषा";
 "Listener error: %@" = "रिसीवर त्रुटि: %@";
@@ -44,8 +42,6 @@
 "Not discoverable" = "खोज योग्य नहीं";
 "Not listening" = "सुन नहीं रहा";
 "OpenPGP for your phone" = "आपके फ़ोन के लिए OpenPGP";
-"Pair this device" = "इस डिवाइस को पेयर करें";
-"Pair with %@" = "%@ के साथ पेयर करें";
 "Pair with %@ first, then send." = "पहले %@ के साथ पेयर करें, फिर भेजें।";
 "Paired devices" = "पेयर किए गए डिवाइस";
 "Paired devices send the staged files with a tap. Tap an unpaired device to verify and pair, or scan its code." = "पेयर किए गए डिवाइस एक टैप से तैयार फ़ाइलें भेजते हैं। किसी अनपेयर डिवाइस को सत्यापित करने और पेयर करने के लिए टैप करें, या उसका कोड स्कैन करें।";
@@ -76,7 +72,6 @@
 "Soon" = "जल्द";
 "System Default" = "सिस्टम डिफ़ॉल्ट";
 "Tap to verify and pair" = "सत्यापित और पेयर करने के लिए टैप करें";
-"That QR code is not a RelayPony pairing code." = "वह QR कोड RelayPony पेयरिंग कोड नहीं है।";
 "This device" = "यह डिवाइस";
 "This device: %@" = "यह डिवाइस: %@";
 "This is your pairing code. When someone wants to send you files, they scan this once." = "यह आपका पेयरिंग कोड है। जब कोई आपको फ़ाइलें भेजना चाहे, तो वह इसे एक बार स्कैन करता है।";
@@ -84,7 +79,6 @@
 "To scan a device's pairing code." = "किसी डिवाइस का पेयरिंग कोड स्कैन करने के लिए।";
 "Turn on camera access in Settings to scan a pairing code." = "पेयरिंग कोड स्कैन करने के लिए सेटिंग्स में कैमरा एक्सेस चालू करें।";
 "Turn on to let nearby devices send to you" = "आस-पास के डिवाइस से भेजने की अनुमति देने के लिए चालू करें";
-"Verification code" = "सत्यापन कोड";
 "Version" = "संस्करण";
 "You can change this anytime in Settings." = "आप इसे सेटिंग्स में कभी भी बदल सकते हैं।";
 "You're set up" = "आप तैयार हैं";
@@ -256,10 +250,6 @@
 "Unpair" = "अनपेयर करें";
 "Accept from unpaired nearby devices" = "आस-पास के अनपेयर डिवाइस से स्वीकार करें";
 "Off by default. When on, any device on your network can send to this one, labelled as not paired." = "डिफ़ॉल्ट रूप से बंद। चालू होने पर आपके नेटवर्क का कोई भी डिवाइस इसे भेज सकता है, और उसे \"पेयर नहीं\" के रूप में चिह्नित किया जाएगा।";
-"No unpaired devices nearby right now." = "अभी आस-पास कोई अनपेयर डिवाइस नहीं है।";
-"Verify & pair" = "सत्यापित करें और पेयर करें";
-"Pair by code with a nearby device" = "आस-पास के डिवाइस से कोड द्वारा पेयर करें";
-"For devices still on RelayPony 3. Both screens show a 6-digit code. A QR code or word code is stronger when the other device has RelayPony 4." = "उन डिवाइस के लिए जो अब भी RelayPony 3 पर हैं। दोनों स्क्रीन पर 6 अंकों का कोड दिखता है। जब दूसरे डिवाइस पर RelayPony 4 हो, तो QR कोड या शब्द कोड ज़्यादा सुरक्षित है।";
 "Advanced" = "उन्नत";
 "Make a new inbox" = "नया इनबॉक्स बनाएँ";
 "Paired devices learn the new inbox the next time you send to them. Until then, sends from them over the internet may not arrive." = "पेयर किए गए डिवाइस नया इनबॉक्स तब जानेंगे जब आप अगली बार उन्हें भेजेंगे। तब तक, इंटरनेट पर उनकी भेजी चीज़ें शायद न पहुँचें।";
@@ -288,10 +278,7 @@
 "The other device sent something unexpected." = "दूसरे डिवाइस ने कुछ अप्रत्याशित भेजा।";
 "The other device sent something unexpected. Try again with a new code." = "दूसरे डिवाइस ने कुछ अप्रत्याशित भेजा। नए कोड के साथ फिर से प्रयास करें।";
 "Can't reach the relay. Check your connection or your relay setting." = "रिले तक नहीं पहुँच सके। अपना कनेक्शन या रिले सेटिंग जाँचें।";
-"For a device still on RelayPony 3. It pairs one way: that device can send to this one. Update it to RelayPony 4 to pair both ways." = "उस डिवाइस के लिए जो अब भी RelayPony 3 पर है। यह एकतरफ़ा पेयरिंग है: वह डिवाइस इसे भेज सकता है। दोनों ओर से पेयरिंग के लिए उसे RelayPony 4 पर अपडेट करें।";
 "On the other device, tap the pair icon, then Scan, and point it at this code." = "दूसरे डिवाइस पर पेयर आइकन, फिर स्कैन पर टैप करें, और कैमरा इस कोड की ओर करें।";
-"Show the current code" = "मौजूदा कोड दिखाएँ";
-"Other device on RelayPony 3? Show the older code" = "दूसरे डिवाइस पर RelayPony 3 है? पुराना कोड दिखाएँ";
 "OK" = "ठीक है";
 "Pair with %@?" = "%@ के साथ पेयर करें?";
 "Waiting for %@" = "%@ की प्रतीक्षा";
@@ -301,7 +288,6 @@
 "Unpaired" = "अनपेयर हो गया";
 "Only confirm if %@ shows this same number. If it isn't right in front of you, cancel and use a word code instead." = "पुष्टि तभी करें जब %@ पर यही संख्या दिखे। अगर वह डिवाइस ठीक आपके सामने नहीं है, तो रद्द करें और इसके बजाय शब्द कोड का उपयोग करें।";
 "Check that %@ shows the same number, then confirm there." = "जाँचें कि %@ पर वही संख्या दिखती है, फिर वहाँ पुष्टि करें।";
-"%@ is on an older RelayPony, so this pairing is one way: you can send to it. Update it to RelayPony 4 to pair both ways." = "%@ पर पुराना RelayPony है, इसलिए यह पेयरिंग एकतरफ़ा है: आप उसे भेज सकते हैं। दोनों ओर से पेयरिंग के लिए उसे RelayPony 4 पर अपडेट करें।";
 "You can send to each other now, nearby or over the internet." = "अब आप एक-दूसरे को भेज सकते हैं, आस-पास या इंटरनेट पर।";
 "Pairing was cancelled on the other device." = "दूसरे डिवाइस पर पेयरिंग रद्द कर दी गई।";
 "Pairing was cancelled on %@." = "%@ पर पेयरिंग रद्द कर दी गई।";
@@ -380,3 +366,7 @@
 "That device isn't on RelayPony 5 yet, and this device requires post-quantum." = "उस डिवाइस पर अभी RelayPony 5 नहीं है, और इस डिवाइस पर पोस्ट-क्वांटम अनिवार्य है।";
 "%@ has a new post-quantum key. The pairing was updated." = "%@ की पोस्ट-क्वांटम कुंजी नई है। पेयरिंग अपडेट कर दी गई।";
 "%@ sent a new post-quantum key. Pair the two again to accept it." = "%@ ने नई पोस्ट-क्वांटम कुंजी भेजी है। इसे स्वीकार करने के लिए दोनों को फिर से पेयर करें।";
+"That code is from RelayPony 3, which can no longer pair with this version. Update RelayPony on the other device, then scan its new code." = "यह कोड RelayPony 3 का है, जो अब इस संस्करण के साथ युग्मित नहीं हो सकता। दूसरे डिवाइस पर RelayPony अपडेट करें, फिर उसका नया कोड स्कैन करें।";
+"This pairing can't be used over the internet. Pair the two devices again with a QR code or word code." = "यह युग्मन इंटरनेट पर काम नहीं करता। दोनों डिवाइस को QR कोड या शब्द कोड से फिर से युग्मित करें।";
+"This pairing with %@ only works on the same network. Pair the two again with a QR code or word code to send over the internet." = "%@ के साथ यह युग्मन केवल एक ही नेटवर्क पर काम करता है। इंटरनेट पर भेजने के लिए दोनों को QR कोड या शब्द कोड से फिर से युग्मित करें।";
+"Your relay server is too old for internet transfers. Update it, or reset the relay server in Advanced. Sending on the same network still works." = "आपका रिले सर्वर इंटरनेट ट्रांसफ़र के लिए बहुत पुराना है। उसे अपडेट करें, या उन्नत में रिले सर्वर रीसेट करें। एक ही नेटवर्क पर भेजना अब भी काम करता है।";

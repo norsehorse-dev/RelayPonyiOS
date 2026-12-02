@@ -424,6 +424,14 @@ final class TransferService: ObservableObject {
             routing: routing,
             pq: pqLink
         )
+        engine.onRouteBlocked = { [weak self] peer, relayOutdated in
+            guard let self else { return }
+            self.updateLeg(peer) { leg in
+                leg.error = relayOutdated
+                    ? String(localized: "Your relay server is too old for internet transfers. Update it, or reset the relay server in Advanced. Sending on the same network still works.", bundle: .language)
+                    : String(localized: "This pairing with \(leg.name) only works on the same network. Pair the two again with a QR code or word code to send over the internet.", bundle: .language)
+            }
+        }
         engine.onPqBlocked = { [weak self] peer, mode in
             guard let self else { return }
             self.updateLeg(peer) { $0.error = self.pqBlockedMessage(peer, pending: mode == .pending) }
@@ -485,7 +493,7 @@ final class TransferService: ObservableObject {
         service.onEvent = { [weak self] ev in
             guard let self else { return }
             switch ev {
-            case .paired, .pairedOneWay: self.trustRevision += 1; self.refreshPaired()
+            case .paired: self.trustRevision += 1; self.refreshPaired()
             case .unpaired(let handle, _): self.afterUnpin(handle)
             default: break
             }
@@ -542,84 +550,14 @@ final class TransferService: ObservableObject {
 
     // MARK: - Pairing
 
-    /// The pairing payload to show as a QR code: this device's identity for the other side to pin.
-    var myQrString: String? {
-        guard ready else { return nil }
-        let payload = QrPayload(
-            version: QrPayload.currentVersion,
-            schemeId: Session.schemeAge,
-            recipientHandle: handle,
-            deviceName: deviceName
-        )
-        return try? payload.encode()
-    }
-
     var myDeviceName: String { deviceName }
 
     func isPinned(_ peerHandle: String) -> Bool {
         Pairing.canSendOneTap(advertisedHandle: peerHandle, store: trustStore)
     }
 
-    /// SAS to read aloud as the no-camera fallback: derived from both handles, order-independent.
-    func sasCode(for peerHandle: String) -> String {
-        Sas.code(handle, peerHandle)
-    }
-
-    /// Pin a peer from a scanned QR string. Returns true on success.
-    @discardableResult
-    func pinScanned(_ text: String) -> Bool {
-        do {
-            let payload = try QrPayload.decode(text)
-            try Pairing.pinScanned(payload, store: trustStore)
-            trustRevision += 1
-            refreshPaired()
-            pairStatus = String(localized: "Paired with \(payload.deviceName)", bundle: .language)
-            return true
-        } catch {
-            pairStatus = String(localized: "That QR code is not a RelayPony pairing code.", bundle: .language)
-            return false
-        }
-    }
-
-    /// A scanned peer held for verification before it is trusted. The SAS is shown on both devices so
-    /// the user can confirm the same six digits appear on each, defeating a man-in-the-middle swap.
-    struct ScannedPeer: Identifiable, Equatable {
-        let handle: String
-        let name: String
-        let sas: String
-        var id: String { handle }
-    }
-
-    /// Decode a scanned QR and compute its SAS, without trusting it yet. Returns nil if the code is
-    /// not a RelayPony pairing code.
-    func stageScanned(_ text: String) -> ScannedPeer? {
-        guard let payload = try? QrPayload.decode(text) else {
-            pairStatus = String(localized: "That QR code is not a RelayPony pairing code.", bundle: .language)
-            return nil
-        }
-        pairStatus = ""
-        return ScannedPeer(
-            handle: payload.recipientHandle,
-            name: payload.deviceName,
-            sas: Sas.code(handle, payload.recipientHandle)
-        )
-    }
-
-    /// Trust a peer the user has verified by SAS. Pins it and refreshes the paired list.
-    func confirmPairing(_ peer: ScannedPeer) {
-        do {
-            try Pairing.pin(recipientHandle: peer.handle, name: peer.name, store: trustStore)
-            trustRevision += 1
-            refreshPaired()
-            pairStatus = String(localized: "Paired with \(peer.name)", bundle: .language)
-        } catch {
-            pairStatus = String(localized: "Could not save the pairing. Try again.", bundle: .language)
-        }
-    }
-
-    /// Unpair a device (PROTOCOL_v3.md section 4.7). The notice goes out best effort by every path:
-    /// the peer's inbox, its handle queue on this device's relay, and the LAN when it is discovered.
-    /// Then the pin and route are dropped here.
+    /// Unpair a device (PROTOCOL_v3.md section 4.7). The notice goes out best effort by both paths:
+    /// the peer's inbox and the LAN when it is discovered. Then the pin and route are dropped here.
     func unpair(_ device: PinnedDevice) {
         let handle = device.recipientHandle
         if let pairing, let notice = try? pairing.unpairNotice(for: handle) {
@@ -628,8 +566,6 @@ final class TransferService: ObservableObject {
                 Task { try? await client.mboxSend(r.inboxId, payload: notice) }
             }
             pairing.forget(handle)
-            // The route is gone now, so this one goes to the handle queue.
-            if !lanOnly { wan?.sendSealed(notice, toPeer: handle) }
             deliverPairOverLan(peer: handle, payload: notice)
         } else {
             try? trustStore.remove(handle)
@@ -719,12 +655,6 @@ final class TransferService: ObservableObject {
         } catch {
             identityBackupStatus = String(localized: "Import failed: \(error.localizedDescription)", bundle: .language)
         }
-    }
-
-    /// Stage a device discovered over Bonjour for SAS verification. Both devices already know each
-    /// other's handle from discovery, so the same six digits appear on each side.
-    func stageDiscovered(_ peer: DiscoveredPeer) -> ScannedPeer {
-        ScannedPeer(handle: peer.recipientHandle, name: peer.name, sas: Sas.code(handle, peer.recipientHandle))
     }
 
     /// Delete a received file from disk and drop it from the list.
@@ -1367,7 +1297,6 @@ final class ReceiveGate: @unchecked Sendable {
     private var pinned: [String: String] = [:]     // handle -> the name it was paired with
     private var acceptUnpaired = false
     private var seenTags: [Data: Int64] = [:]
-    private let taggedKey = "relaypony.taggedPeers"
     private static let tagMemoryMs: Int64 = 20 * 60 * 1000
 
     /// A sender was refused: its handle and claimed name, for the Requests list.
@@ -1398,15 +1327,6 @@ final class ReceiveGate: @unchecked Sendable {
         return pinned[handle]
     }
 
-    private func isTagged(_ handle: String) -> Bool {
-        (UserDefaults.standard.stringArray(forKey: taggedKey) ?? []).contains(handle)
-    }
-
-    private func markTagged(_ handle: String) {
-        var set = UserDefaults.standard.stringArray(forKey: taggedKey) ?? []
-        if !set.contains(handle) { set.append(handle); UserDefaults.standard.set(set, forKey: taggedKey) }
-    }
-
     /// Nil accepts; a reason refuses, and the sender is reported through `onRefused`.
     func decide(_ hello: WireProtocol.Hello) -> String? {
         let from = hello.recipientHandle
@@ -1427,15 +1347,11 @@ final class ReceiveGate: @unchecked Sendable {
                 if pq.requirePq || pq.mode(from) != .classic { return Self.refusePq }
                 verified = HelloAuth.verify(myScalar: myScalar, myHandle: myHandle, claimedHandle: from, auth: auth, nowMs: now)
             }
-            if verified, firstUse(auth.tag, now: now) {
-                markTagged(from)
-                return nil
-            }
+            if verified, firstUse(auth.tag, now: now) { return nil }
             return refuse(hello)
         }
-        // A paired 3.x device sends no tag. Once a device has tagged, an untagged HELLO claiming to
-        // be it is refused.
-        if isPinned && !isTagged(from) { return nil }
+        // 5.0 (PROTOCOL_v4.md section 7.1): a paired device always tags its HELLO. One that claims
+        // a paired handle with no tag is refused, where 4.x still took it from a RelayPony 3 device.
         if !isPinned && allowUnpaired { return nil }
         return refuse(hello)
     }

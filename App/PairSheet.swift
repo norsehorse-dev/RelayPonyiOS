@@ -25,7 +25,7 @@ final class PairingModel: ObservableObject {
         case confirm(PairingFlow.Shower.Pending)
         /// This device scanned a QR and waits for the other to confirm.
         case waiting(name: String, code: String, nonceB: Data)
-        case paired(name: String, oneWay: Bool)
+        case paired(name: String)
         case declined(String)
         case noAnswer(String)
         case problem(String)
@@ -36,7 +36,7 @@ final class PairingModel: ObservableObject {
             switch self {
             case .confirm(let p): return "confirm-\(p.code)"
             case .waiting(_, let code, _): return "waiting-\(code)"
-            case .paired(let name, _): return "paired-\(name)"
+            case .paired(let name): return "paired-\(name)"
             case .declined(let name): return "declined-\(name)"
             case .noAnswer(let name): return "noanswer-\(name)"
             case .problem(let text): return "problem-\(text)"
@@ -153,6 +153,8 @@ final class PairingModel: ObservableObject {
         guard prompt == nil, let service = service() else { return }
         do {
             try service.onScanned(text)
+        } catch is OldPairingCodeError {
+            setPrompt(.problem(String(localized: "That code is from RelayPony 3, which can no longer pair with this version. Update RelayPony on the other device, then scan its new code.", bundle: .language)))
         } catch {
             let own = !myHandle.isEmpty && text.contains(myHandle)
             setPrompt(.problem(own
@@ -174,9 +176,7 @@ final class PairingModel: ObservableObject {
                 self.setPrompt(.noAnswer(n))
             }
         case .paired(let handle, let name):
-            pinned(handle: handle, name: name, oneWay: false)
-        case .pairedOneWay(let handle, let name):
-            pinned(handle: handle, name: name, oneWay: true)
+            pinned(handle: handle, name: name)
         case .declined:
             if case .waiting(let name, _, _)? = prompt { setPrompt(.declined(name)) } else { setPrompt(.declined("")) }
         case .routeUpdated:
@@ -209,7 +209,7 @@ final class PairingModel: ObservableObject {
         }
     }
 
-    private func pinned(handle: String, name: String, oneWay: Bool) {
+    private func pinned(handle: String, name: String) {
         onPinned(handle, name)
         let send = sendAfterPair
         sendAfterPair = false
@@ -223,7 +223,7 @@ final class PairingModel: ObservableObject {
             setPrompt(nil)
             Task { [weak self] in
                 try? await Task.sleep(nanoseconds: 600_000_000)
-                self?.setPrompt(.paired(name: name, oneWay: oneWay))
+                self?.setPrompt(.paired(name: name))
             }
         }
     }
@@ -282,7 +282,7 @@ final class PairingModel: ObservableObject {
         case .paired(let peer):
             word = nil
             pinWordCodePeer(peer)
-            pinned(handle: peer.handle, name: peer.name, oneWay: false)
+            pinned(handle: peer.handle, name: peer.name)
         case .mismatch:
             word = .failed(String(localized: "That code didn't match. Check it and try again.", bundle: .language))
         case .timeout:
@@ -355,20 +355,17 @@ struct PairSheet: View {
     }
 }
 
-/// This device's pairing QR (v2), refreshed when it expires or is used, with the time left and a
-/// way to show the older one-way QR for a device still on RelayPony 3.
+/// This device's pairing QR (v2), refreshed when it expires or is used, with the time left.
 struct PairQrPanel: View {
     @ObservedObject var pair: PairingModel
     @ObservedObject var service: TransferService
     var maxSize: CGFloat = 260
 
-    @State private var legacy = false
     @State private var remaining: Int64 = 0
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var qrText: String? {
-        if legacy { return service.myQrString }
-        return try? pair.qr?.encode()
+        try? pair.qr?.encode()
     }
 
     private var timeLeft: String {
@@ -378,9 +375,7 @@ struct PairQrPanel: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(LocalizedStringKey(legacy
-                ? "For a device still on RelayPony 3. It pairs one way: that device can send to this one. Update it to RelayPony 4 to pair both ways."
-                : "On the other device, tap the pair icon, then Scan, and point it at this code."))
+            Text("On the other device, tap the pair icon, then Scan, and point it at this code.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -401,23 +396,13 @@ struct PairQrPanel: View {
             Text("This device: \(service.myDeviceName)")
                 .font(.subheadline)
 
-            if !legacy {
-                HStack(spacing: 12) {
-                    Text("Code expires in \(timeLeft)")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                    Button("New code") { pair.refreshQr() }
-                        .font(.footnote)
-                }
-            }
-
-            Button {
-                legacy.toggle()
-            } label: {
-                Text(LocalizedStringKey(legacy ? "Show the current code" : "Other device on RelayPony 3? Show the older code"))
+            HStack(spacing: 12) {
+                Text("Code expires in \(timeLeft)")
                     .font(.footnote)
-                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                Button("New code") { pair.refreshQr() }
+                    .font(.footnote)
             }
         }
         .frame(maxWidth: .infinity)
@@ -606,7 +591,7 @@ struct PairPromptsModifier: ViewModifier {
         switch p {
         case .confirm(let pending): return String(localized: "Pair with \(pending.request.name)?", bundle: .language)
         case .waiting(let name, _, _): return String(localized: "Waiting for \(name)", bundle: .language)
-        case .paired(let name, _): return String(localized: "Paired with \(name)", bundle: .language)
+        case .paired(let name): return String(localized: "Paired with \(name)", bundle: .language)
         case .declined: return String(localized: "Pairing cancelled", bundle: .language)
         case .noAnswer: return String(localized: "No answer", bundle: .language)
         case .problem: return String(localized: "Can't pair", bundle: .language)
@@ -623,10 +608,8 @@ struct PairPromptsModifier: ViewModifier {
         case .waiting(let name, let code, _):
             return SasV2.display(code) + "\n\n"
                 + String(localized: "Check that \(name) shows the same number, then confirm there.", bundle: .language)
-        case .paired(let name, let oneWay):
-            return oneWay
-                ? String(localized: "\(name) is on an older RelayPony, so this pairing is one way: you can send to it. Update it to RelayPony 4 to pair both ways.", bundle: .language)
-                : String(localized: "You can send to each other now, nearby or over the internet.", bundle: .language)
+        case .paired:
+            return String(localized: "You can send to each other now, nearby or over the internet.", bundle: .language)
         case .declined(let name):
             return name.isEmpty
                 ? String(localized: "Pairing was cancelled on the other device.", bundle: .language)

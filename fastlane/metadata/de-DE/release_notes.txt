@@ -1,5 +1,6 @@
-RelayPony 4.2.0 bringt den Modus „Nur lokales Netzwerk“.
+RelayPony 5.0.0 bringt Post-Quanten-Schlüssel.
 
-• Schalte ihn in den Einstellungen ein, um alle Verbindungen zum Relay und ins Internet zu stoppen
-• Senden und Empfangen nur mit Geräten im selben Netzwerk
-• Wortcodes sind in diesem Modus aus, kopple also per QR-Code
+• Gekoppelte Geräte mit RelayPony 5 wechseln von selbst zur Post-Quanten-Verschlüsselung, ohne erneutes Koppeln
+• Neuer Schalter unter Einstellungen, Erweitert: Post-Quanten-Sicherheit verlangen
+• Dieses Gerät taucht nicht mehr in der eigenen Liste der Geräte in der Nähe auf, und der Standardname lautet auf einem iPad jetzt iPad
+• Geräte mit RelayPony 3 werden nicht mehr unterstützt. Aktualisiere sie, um zu koppeln und zu senden

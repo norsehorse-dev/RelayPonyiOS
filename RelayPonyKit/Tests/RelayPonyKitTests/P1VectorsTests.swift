@@ -55,8 +55,8 @@ final class P1VectorsTests: XCTestCase {
         XCTAssertEqual(try QrPayloadV2(recipientHandle: handleA, deviceName: "Test Phone 8", pairNonce: nonceA, inboxId: inboxA,
                                        relay: "https://relay.example.com").encode(), custom)
         XCTAssertEqual(try QrPayloadV2.decode(custom).relay, "https://relay.example.com")
-        if case .v2 = try ScannedQr.decode(def) {} else { XCTFail("expected v2") }
-        if case .v1 = try ScannedQr.decode("RP1|01|\(handleA)|Old+Phone") {} else { XCTFail("expected v1") }
+        XCTAssertEqual(try ScannedQr.decode(def).recipientHandle, handleA)
+        XCTAssertThrowsError(try ScannedQr.decode("RP1|01|\(handleA)|Old+Phone")) { XCTAssertTrue($0 is OldPairingCodeError) }
         XCTAssertThrowsError(try QrPayloadV2.decode(def + "|extra"))
     }
 
@@ -112,7 +112,7 @@ final class PairingFlowTests: XCTestCase {
         let a = Dev(), b = Dev()
         let shower = PairingFlow.Shower(), scanner = PairingFlow.Scanner()
         let qrText = try shower.newQr(handle: a.handle, name: "Phone A", inboxId: a.inbox, relay: "", nowMs: 1_000).encode()
-        guard case .v2(let qr) = try ScannedQr.decode(qrText) else { return XCTFail("expected v2") }
+        let qr = try ScannedQr.decode(qrText)
 
         let (req, outstanding) = try scanner.request(qr: qr, myHandle: b.handle, myName: "Phone B", myInbox: b.inbox, myRelay: "", nowMs: 2_000)
         let sealedReq = try PairMessages.seal(toHandle: qr.recipientHandle, plain: req.encode())

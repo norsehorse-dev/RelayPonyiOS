@@ -103,15 +103,21 @@ public struct QrPayloadV2: Equatable {
     }
 }
 
-/// A scanned pairing QR of either version.
-public enum ScannedQr: Equatable {
-    case v1(QrPayload)
-    case v2(QrPayloadV2)
+/// A scanned code was an `RP1` code, the one-way pairing code RelayPony 3 showed. 5.0 no longer
+/// pairs with it (PROTOCOL_v4.md section 7.1); the other device needs updating.
+public struct OldPairingCodeError: Error, Equatable {
+    public init() {}
+}
 
-    public static func decode(_ text: String) throws -> ScannedQr {
+public enum ScannedQr {
+    /// Decodes an `RP2` code. Throws `OldPairingCodeError` for `RP1`, and the decoder's own error
+    /// for anything else.
+    public static func decode(_ text: String) throws -> QrPayloadV2 {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if t.hasPrefix(QrPayloadV2.magic + "|") { return .v2(try QrPayloadV2.decode(t)) }
-        return .v1(try QrPayload.decode(t))
+        if t.hasPrefix("RP1|"), t.split(separator: "|", omittingEmptySubsequences: false).count == 4 {
+            throw OldPairingCodeError()
+        }
+        return try QrPayloadV2.decode(t)
     }
 }
 

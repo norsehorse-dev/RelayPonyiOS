@@ -242,7 +242,6 @@ struct AdvancedView: View {
     @State private var renameCandidate: PinnedDevice?
     @State private var renameDraft = ""
     @State private var deviceQuery = ""
-    @State private var verifyPeer: TransferService.ScannedPeer?
     @State private var confirmRotate = false
 
     var body: some View {
@@ -377,31 +376,6 @@ struct AdvancedView: View {
             }
 
             Section {
-                let _ = service.trustRevision
-                let unpaired = service.discoveredPeers.filter { !service.isPinned($0.recipientHandle) }
-                if unpaired.isEmpty {
-                    Text("No unpaired devices nearby right now.")
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(unpaired) { peer in
-                        Button {
-                            verifyPeer = service.stageDiscovered(peer)
-                        } label: {
-                            HStack {
-                                Text(peer.name).foregroundStyle(.primary)
-                                Spacer()
-                                Text("Verify & pair").font(.subheadline)
-                            }
-                        }
-                    }
-                }
-            } header: {
-                Text("Pair by code with a nearby device")
-            } footer: {
-                Text("For devices still on RelayPony 3. Both screens show a 6-digit code. A QR code or word code is stronger when the other device has RelayPony 4.")
-            }
-
-            Section {
                 Button {
                     passPrompt = .export
                 } label: {
@@ -474,9 +448,6 @@ struct AdvancedView: View {
             }
         }
         .navigationTitle("Advanced")
-        .sheet(item: $verifyPeer) { peer in
-            VerifySheet(peer: peer, service: service) { verifyPeer = nil }
-        }
         .alert("New inbox?", isPresented: $confirmRotate) {
             Button("Make a new inbox") {
                 service.routing.rotateInbox()

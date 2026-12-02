@@ -87,7 +87,7 @@ public final class InMemoryPeerRouteStore: PeerRouteStore, @unchecked Sendable {
 // MARK: - Routing object for WanTransfer
 
 /// Everything WanTransfer needs to use private inboxes. Thread-safe: RelaySignaling calls it from
-/// PonyDirect's thread. Without one, WanTransfer keeps 2.x behaviour (handle addressing only).
+/// PonyDirect's thread. Without one, WanTransfer can't reach the relay at all.
 public final class InboxRouting: @unchecked Sendable {
     public let routes: PeerRouteStore
     private let defaults: UserDefaults
@@ -149,16 +149,34 @@ public final class InboxRouting: @unchecked Sendable {
         return c
     }
 
-    /// Whether this device's relay has mailboxes; asks once, then caches until the relay changes.
+    /// Whether this device's relay is known to have mailboxes. The relay's answer is cached until
+    /// the relay changes. No answer is not cached: 5.0 reaches the relay through mailboxes only,
+    /// so "couldn't ask" must not read as "no", or a launch with no connection would leave
+    /// internet transfers off until the next launch.
     public func relayHasMailboxes() async -> Bool {
-        // Not cached, so the real answer is fetched once local network only is turned off.
+        await askRelay() == true
+    }
+
+    /// Whether to use the relay: false in local network only and once the relay is known to have
+    /// no mailboxes (a 1.x relay), true otherwise, including while it hasn't answered yet.
+    public func relayUsable() async -> Bool {
         if lanOnly { return false }
+        return await askRelay() != false
+    }
+
+    /// The relay's answer, from the cache or by asking. Nil in local network only (not cached, so
+    /// the real answer is fetched once it is turned off) and when the relay couldn't be reached.
+    private func askRelay() async -> Bool? {
+        if lanOnly { return nil }
         noteRelay(myRelay())
         if let known = knownMailboxes() { return known }
-        let has = await client(for: myRelay()).info()?.hasMailboxes ?? false
-        setKnownMailboxes(has)
-        return has
+        let answer = await client(for: myRelay()).hasMailboxes()
+        if let answer { setKnownMailboxes(answer) }
+        return answer
     }
+
+    /// True once this device's relay has answered that it has no mailboxes (a 1.x relay).
+    public var relayKnownOutdated: Bool { knownMailboxes() == false }
 
     private var lastRelay: String?
 
@@ -173,7 +191,6 @@ public final class InboxRouting: @unchecked Sendable {
     private func knownMailboxes() -> Bool? { lock.lock(); defer { lock.unlock() }; return mailboxesKnown }
     private func setKnownMailboxes(_ v: Bool) { lock.lock(); mailboxesKnown = v; lock.unlock() }
 
-    public var cachedHasMailboxes: Bool { knownMailboxes() ?? false }
 
     public func peerUsesMyInbox(_ peer: String) -> Bool {
         lock.lock(); defer { lock.unlock() }
@@ -209,7 +226,6 @@ public final class PairingService {
         case waiting(name: String, code: String, nonceB: Data)
         case paired(handle: String, name: String)
         case declined(handle: String)
-        case pairedOneWay(handle: String, name: String)
         case routeUpdated(handle: String)
         /// A paired device unpaired this one (section 4.7). Its pin and route are already gone.
         case unpaired(handle: String, name: String)
@@ -269,17 +285,14 @@ public final class PairingService {
 
     public func qrRemainingMs() -> Int64 { shower.remainingMs(nowMs: now()) }
 
+    /// Handle a scanned QR. Throws `OldPairingCodeError` for a RelayPony 3 code, and another
+    /// error for anything else that isn't a pairing QR.
     public func onScanned(_ text: String) throws {
-        switch try ScannedQr.decode(text) {
-        case .v1(let p):
-            try trust.pin(handle: p.recipientHandle, name: p.deviceName, nowMs: now())
-            onEvent(.pairedOneWay(handle: p.recipientHandle, name: p.deviceName))
-        case .v2(let qr):
-            let (req, out) = try scanner.request(qr: qr, myHandle: myHandle, myName: myName(), myInbox: myInbox(),
-                                                 myRelay: myRelay(), nowMs: now())
-            mailer(qr.recipientHandle, qr.relay, qr.inboxId, try PairMessages.seal(toHandle: qr.recipientHandle, plain: req.encode()))
-            onEvent(.waiting(name: qr.deviceName, code: out.code, nonceB: out.nonceB))
-        }
+        let qr = try ScannedQr.decode(text)
+        let (req, out) = try scanner.request(qr: qr, myHandle: myHandle, myName: myName(), myInbox: myInbox(),
+                                             myRelay: myRelay(), nowMs: now())
+        mailer(qr.recipientHandle, qr.relay, qr.inboxId, try PairMessages.seal(toHandle: qr.recipientHandle, plain: req.encode()))
+        onEvent(.waiting(name: qr.deviceName, code: out.code, nonceB: out.nonceB))
     }
 
     public func confirm(_ pending: PairingFlow.Shower.Pending, accept: Bool) throws {
