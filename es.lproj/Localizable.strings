@@ -369,3 +369,14 @@
 "Post-quantum key (fingerprint)" = "Clave poscuántica (huella)";
 "Post-quantum pairing" = "Emparejamiento poscuántico";
 "Not post-quantum yet. It switches by itself once both devices have RelayPony 5." = "Aún no es poscuántico. Cambia solo cuando ambos dispositivos tengan RelayPony 5.";
+
+/* 5.0: using the post-quantum pairing */
+"Require post-quantum" = "Exigir poscuántico";
+"Off by default. When on, this device only sends to and receives from paired devices whose pairing is post-quantum, and a paired device can't change its post-quantum key without pairing again." = "Desactivado por defecto. Si se activa, este dispositivo solo envía y recibe con dispositivos emparejados cuyo emparejamiento sea poscuántico, y un dispositivo emparejado no puede cambiar su clave poscuántica sin emparejarse de nuevo.";
+"Still setting up post-quantum keys with %@. Try again in a moment." = "Aún se están configurando las claves poscuánticas con %@. Inténtalo de nuevo en un momento.";
+"%@ isn't on RelayPony 5 yet, and this device requires post-quantum." = "%@ aún no tiene RelayPony 5, y este dispositivo exige poscuántico.";
+"%@ only takes post-quantum transfers from this device. Open RelayPony on both devices, then try again in a moment." = "%@ solo acepta transferencias poscuánticas de este dispositivo. Abre RelayPony en ambos dispositivos e inténtalo de nuevo en un momento.";
+"Still setting up post-quantum keys with that device. Try again in a moment." = "Aún se están configurando las claves poscuánticas con ese dispositivo. Inténtalo de nuevo en un momento.";
+"That device isn't on RelayPony 5 yet, and this device requires post-quantum." = "Ese dispositivo aún no tiene RelayPony 5, y este dispositivo exige poscuántico.";
+"%@ has a new post-quantum key. The pairing was updated." = "%@ tiene una nueva clave poscuántica. Se actualizó el emparejamiento.";
+"%@ sent a new post-quantum key. Pair the two again to accept it." = "%@ envió una nueva clave poscuántica. Empareja los dos de nuevo para aceptarla.";

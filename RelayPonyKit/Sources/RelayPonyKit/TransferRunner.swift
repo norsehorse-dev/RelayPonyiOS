@@ -86,12 +86,20 @@ public enum TransferRunner {
         peerMaxWire: Int = 1,
         canceller: SendCanceller? = nil,
         helloAuth: (@Sendable (Data) -> Data)? = nil,
+        /// 5.0: the peer's hybrid public key, when the pair is post-quantum. The files are then
+        /// sealed to it and not to the handle (PROTOCOL_v4.md section 6).
+        peerPqPublicKey: Data? = nil,
         onProgress: (@Sendable (Int64, Int64) -> Void)? = nil,
         completion: @escaping @Sendable (Result<Void, Error>) -> Void
     ) {
         DispatchQueue.global(qos: .userInitiated).async {
             do {
-                let recipient = try X25519Recipient(ageRecipient: peerRecipientHandle)
+                let recipient: any AgeRecipient
+                if let peerPqPublicKey {
+                    recipient = try PqPair.recipient(pqPublicKey: peerPqPublicKey)
+                } else {
+                    recipient = try X25519Recipient(ageRecipient: peerRecipientHandle)
+                }
                 let connection = NWConnection(to: endpoint, using: RelayPonyNetwork.parameters())
                 let transport = NWConnectionTransport(connection: connection)
                 defer { transport.cancel() }  // runs even if start() throws, so the connection never leaks
@@ -125,6 +133,7 @@ public enum TransferRunner {
     public static func receive(
         on connection: NWConnection,
         identitySecretKey: String,
+        pqIdentitySecret: String? = nil,
         saveDirectory: URL,
         deviceName: String = "",
         recipientHandle: String = "",
@@ -133,7 +142,7 @@ public enum TransferRunner {
     ) {
         DispatchQueue.global(qos: .userInitiated).async {
             do {
-                let identity = try X25519Identity(ageIdentity: identitySecretKey)
+                let identity = try DeviceOpenIdentity(identitySecretKey: identitySecretKey, pqIdentitySecret: pqIdentitySecret)
                 let transport = NWConnectionTransport(connection: connection)
                 defer { transport.cancel() }  // runs even if start() throws, so the connection never leaks
                 try transport.start()
@@ -201,6 +210,8 @@ extension TransferRunner {
     public static func receiveOrPair(
         on connection: NWConnection,
         identitySecretKey: String,
+        /// 5.0: this device's hybrid identity, so a transfer sealed to the hybrid key opens too.
+        pqIdentitySecret: String? = nil,
         saveDirectory: URL,
         deviceName: String = "",
         recipientHandle: String = "",
@@ -211,7 +222,7 @@ extension TransferRunner {
     ) {
         DispatchQueue.global(qos: .userInitiated).async {
             do {
-                let identity = try X25519Identity(ageIdentity: identitySecretKey)
+                let identity = try DeviceOpenIdentity(identitySecretKey: identitySecretKey, pqIdentitySecret: pqIdentitySecret)
                 let transport = NWConnectionTransport(connection: connection)
                 defer { transport.cancel() }
                 try transport.start()

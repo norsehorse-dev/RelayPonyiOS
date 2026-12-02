@@ -96,6 +96,18 @@ final class TransferService: ObservableObject {
         backing: KeychainIdentityStore(account: "pq-peers", accessGroup: SharedContainer.keychainAccessGroup))
     /// 5.0: the key exchange with paired devices (section 4). Built lazily, like `wan`.
     private(set) lazy var pqExchange: PqExchange? = makePqExchange()
+    /// 5.0: each paired device's post-quantum state as the transfer paths see it (section 6).
+    private let pqLink: PqLink
+
+    /// Advanced: require post-quantum (plan D5). While on, this device neither sends to nor
+    /// receives from a paired device whose pairing isn't post-quantum, and a paired device can't
+    /// replace its post-quantum key without pairing again. Off by default.
+    @Published var requirePq = UserDefaults.standard.bool(forKey: "requirePq") {
+        didSet {
+            UserDefaults.standard.set(requirePq, forKey: "requirePq")
+            pqLink.requirePq = requirePq
+        }
+    }
     /// WAN-direct transfer engine for paired devices that aren't on the same LAN. Nil if the
     /// identity failed to load. Built lazily so its self-capturing closures are set up only
     /// after this object is fully initialized.
@@ -177,7 +189,7 @@ final class TransferService: ObservableObject {
     }
 
     /// The listener's decision, readable from its background queue.
-    private lazy var gate = ReceiveGate(myScalar: myScalarData, myHandle: handle)
+    private lazy var gate = ReceiveGate(myScalar: myScalarData, myHandle: handle, pq: pqLink)
 
     var batchSpecs: [TransferRunner.OutgoingFileSpec] = []
     private var batchAccessed: [URL] = []
@@ -210,7 +222,14 @@ final class TransferService: ObservableObject {
             secretKey = loaded.identity.ageIdentityString
             myScalarData = loaded.privateScalar
             // If this ever fails the app still works, on the 4.x forms only.
-            pqIdentity = try? DeviceIdentity.loadOrCreatePq(store: Self.pqIdentityStore())
+            let pq = try? DeviceIdentity.loadOrCreatePq(store: Self.pqIdentityStore())
+            pqIdentity = pq
+            if let pq {
+                pqLink = PqLink(myScalar: loaded.privateScalar, myHandle: loaded.recipientHandle,
+                                myPqPublicKey: pq.publicKey, store: pqPeerStore)
+            } else {
+                pqLink = .none
+            }
             ready = true
             errorMessage = nil
         } catch {
@@ -218,11 +237,13 @@ final class TransferService: ObservableObject {
             secretKey = ""
             myScalarData = Data()
             pqIdentity = nil
+            pqLink = .none
             ready = false
             errorMessage = "Identity load failed: \(error.localizedDescription)"
         }
 
         routing.lanOnly = lanOnly
+        pqLink.requirePq = requirePq
         refreshPaired()
         wirePairing()
         gate.setAcceptUnpaired(acceptUnpaired)
@@ -261,11 +282,71 @@ final class TransferService: ObservableObject {
             myScalar: myScalarData, myHandle: handle, pqIdentity: pqIdentity, trust: trustStore, store: pqPeerStore,
             send: { [weak self] peer, payload in self?.sendPqMessage(peer: peer, payload: payload) }
         )
-        exchange.onEvent = { [weak self] _ in
-            self?.trustRevision += 1
-            self?.refreshPaired()
+        exchange.allowKeyChange = { [weak self] in !(self?.requirePq ?? false) }
+        exchange.onEvent = { [weak self] event in
+            guard let self else { return }
+            self.trustRevision += 1
+            self.refreshPaired()
+            switch event {
+            case .keyChanged(let h):
+                self.notice = String(localized: "\(self.pinnedName(h)) has a new post-quantum key. The pairing was updated.", bundle: .language)
+            case .keyChangeRefused(let h):
+                self.notice = String(localized: "\(self.pinnedName(h)) sent a new post-quantum key. Pair the two again to accept it.", bundle: .language)
+            case .ready:
+                break
+            }
         }
         return exchange
+    }
+
+    private func pinnedName(_ handle: String) -> String {
+        trustStore.get(handle)?.name ?? String(handle.prefix(12))
+    }
+
+    /// What a LAN send to one device is encrypted to and tagged with (PROTOCOL_v4.md section 6).
+    private struct LanSendKeys {
+        /// The peer's hybrid key when the pair is post-quantum, nil for a 4.x device.
+        let peerPq: Data?
+        let helloAuth: @Sendable (Data) -> Data
+    }
+
+    /// The keys for a LAN send to `peer`, or the message to show when it must not go out. A
+    /// post-quantum pair gets the hybrid key and an RPH2 tag. A 4.x device gets the handle and RPH1,
+    /// unless the user requires post-quantum. A device that has sent a hybrid key but whose
+    /// exchange isn't finished is never sent to on the 4.x forms.
+    private func lanSendKeys(for peer: String) -> Result<LanSendKeys, PqBlocked> {
+        switch pqLink.mode(peer) {
+        case .ready:
+            guard let peerPq = pqLink.peerPq(peer), let k5 = pqLink.k5(peer, info: PqPair.helloInfo) else {
+                return .failure(PqBlocked(pending: true))
+            }
+            return .success(LanSendKeys(peerPq: peerPq, helloAuth: HelloAuth.signerV2(k5Hello: k5)))
+        case .pending:
+            return .failure(PqBlocked(pending: true))
+        case .classic:
+            if requirePq { return .failure(PqBlocked(pending: false)) }
+            return .success(LanSendKeys(peerPq: nil, helloAuth: HelloAuth.signer(myScalar: myScalarData, myHandle: handle, peerHandle: peer)))
+        }
+    }
+
+    private struct PqBlocked: Error { let pending: Bool }
+
+    private func pqBlockedMessage(_ peer: String, pending: Bool) -> String {
+        pending
+            ? String(localized: "Still setting up post-quantum keys with \(pinnedName(peer)). Try again in a moment.", bundle: .language)
+            : String(localized: "\(pinnedName(peer)) isn't on RelayPony 5 yet, and this device requires post-quantum.", bundle: .language)
+    }
+
+    /// Give a just-started key exchange with `peer` a moment before sending to it: up to
+    /// `seconds`, returning as soon as the pair is post-quantum. A 4.x device never answers, so this
+    /// simply runs out.
+    private func waitForPq(_ peer: String, seconds: Double) async {
+        if pairing != nil { pqExchange?.start(peer, force: true) }
+        let steps = Int(seconds / 0.15)
+        for _ in 0..<steps {
+            if pqLink.mode(peer) == .ready { return }
+            try? await Task.sleep(nanoseconds: 150_000_000)
+        }
     }
 
     /// A key message goes to the peer's inbox on its relay when there is a route and relays are
@@ -316,7 +397,14 @@ final class TransferService: ObservableObject {
             guard let self, self.ready, !self.lanOnly else { return nil }
             return self.wordCode()
         }
-        pair.onPairAndSend = { [weak self] peer in self?.sendToDevices([peer]) }
+        pair.onPairAndSend = { [weak self] peer in
+            // The key exchange with a device paired a moment ago has only just started. Give it a
+            // few seconds, so the first send to a 5.0 device is already post-quantum.
+            Task { @MainActor [weak self] in
+                await self?.waitForPq(peer, seconds: 3)
+                self?.sendToDevices([peer])
+            }
+        }
     }
 
     /// Build the WAN engine and wire its callbacks. Called lazily, after init, so capturing
@@ -333,14 +421,22 @@ final class TransferService: ObservableObject {
                     ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             },
             isPinned: { [weak self] h in self?.isPinned(h) ?? false },
-            routing: routing
+            routing: routing,
+            pq: pqLink
         )
-        let scalar = myScalarData, me = handle
+        engine.onPqBlocked = { [weak self] peer, mode in
+            guard let self else { return }
+            self.updateLeg(peer) { $0.error = self.pqBlockedMessage(peer, pending: mode == .pending) }
+            // The exchange with this device is unfinished: push it along, by relay and LAN.
+            if mode == .pending, self.pairing != nil { self.pqExchange?.start(peer, force: true) }
+        }
+        let scalar = myScalarData, me = handle, pqLink = self.pqLink
         routing.announcement = { [weak routing] peer in
             guard let routing else { return nil }
             let a = PairMessages.InboxAnnouncement(from: me, to: peer, inboxId: routing.myInboxId, relay: routing.myRelay())
             guard let plain = try? PairMessages.encodeInbox(a, myScalar: scalar) else { return nil }
-            return try? PairMessages.seal(toHandle: peer, plain: plain)
+            // 5.0: to the peer's hybrid key once it has one.
+            return pqLink.sealToHybrid(peer, plain: plain) ?? (try? PairMessages.seal(toHandle: peer, plain: plain))
         }
         engine.pqIdentitySecret = pqIdentity?.secretString
         engine.onInboxMessage = { [weak self] plain in _ = self?.pairing?.onSealedPlain(plain) }
@@ -385,6 +481,7 @@ final class TransferService: ObservableObject {
         )
         service.pq = pqExchange
         service.pqIdentity = pqIdentity
+        service.pqLink = pqLink
         service.onEvent = { [weak self] ev in
             guard let self else { return }
             switch ev {
@@ -705,6 +802,7 @@ final class TransferService: ObservableObject {
         let myName = deviceName
         let myHandle = handle
         let gate = self.gate
+        let pqSecret = pqIdentity?.secretString
         // pairCapable: inbound connections go through receiveOrPair, which accepts a PAIR frame.
         let listener = BonjourListener(deviceName: deviceName, recipientHandle: handle, pairCapable: true)
         listener.start(
@@ -713,6 +811,7 @@ final class TransferService: ObservableObject {
                 TransferRunner.receiveOrPair(
                     on: connection,
                     identitySecretKey: secret,
+                    pqIdentitySecret: pqSecret,
                     saveDirectory: dir,
                     deviceName: myName,
                     recipientHandle: myHandle,
@@ -1106,6 +1205,21 @@ final class TransferService: ObservableObject {
     /// One LAN send. If it fails (discovery can be stale), the same files go over the internet.
     private func sendLan(_ peer: DiscoveredPeer) {
         let h = peer.recipientHandle
+        let keys: LanSendKeys
+        switch lanSendKeys(for: h) {
+        case .success(let k):
+            keys = k
+        case .failure(let blocked):
+            // Not post-quantum yet with this device: the internet route would say the same.
+            updateLeg(h) { leg in
+                leg.route = .nearby
+                leg.state = .failed
+                leg.progress = nil
+                leg.error = self.pqBlockedMessage(h, pending: blocked.pending)
+            }
+            if blocked.pending, pairing != nil { pqExchange?.start(h, force: true) }
+            return
+        }
         let canceller = SendCanceller()
         lanCancellers[h] = canceller
         updateLeg(h) { leg in
@@ -1123,7 +1237,8 @@ final class TransferService: ObservableObject {
             files: batchSpecs,
             peerMaxWire: peer.maxWire,
             canceller: canceller,
-            helloAuth: HelloAuth.signer(myScalar: myScalarData, myHandle: handle, peerHandle: h),
+            helloAuth: keys.helloAuth,
+            peerPqPublicKey: keys.peerPq,
             onProgress: { done, total in
                 guard throttle.shouldReport(done: done, total: total) else { return }
                 let fraction = total > 0 ? Double(done) / Double(total) : 1
@@ -1144,6 +1259,13 @@ final class TransferService: ObservableObject {
                 case .success:
                     self.updateLeg(h) { leg in leg.state = .sent; leg.progress = 1 }
                     self.sendTick += 1
+                case .failure(let error as RefusedError) where error.reason == ReceiveGate.refusePq:
+                    // The other side only takes post-quantum transfers from this device right now.
+                    self.updateLeg(h) { leg in
+                        leg.state = .failed
+                        leg.error = String(localized: "\(leg.name) only takes post-quantum transfers from this device. Open RelayPony on both devices, then try again in a moment.", bundle: .language)
+                    }
+                    if self.pairing != nil { self.pqExchange?.start(h, force: true) }
                 case .failure(let error) where error is RefusedError:
                     // It's there but doesn't have this device paired: no point trying the internet.
                     self.updateLeg(h) { leg in leg.state = .failed; leg.refused = true }
@@ -1251,9 +1373,15 @@ final class ReceiveGate: @unchecked Sendable {
     /// A sender was refused: its handle and claimed name, for the Requests list.
     var onRefused: (@Sendable (_ handle: String, _ name: String) -> Void)?
 
-    init(myScalar: Data, myHandle: String) {
+    /// REFUSE reason: this device only takes post-quantum transfers from that sender.
+    static let refusePq = "pq"
+
+    private let pq: PqLink
+
+    init(myScalar: Data, myHandle: String, pq: PqLink = .none) {
         self.myScalar = myScalar
         self.myHandle = myHandle
+        self.pq = pq
     }
 
     func update(pinned devices: [PinnedDevice]) {
@@ -1289,8 +1417,17 @@ final class ReceiveGate: @unchecked Sendable {
         lock.unlock()
 
         if isPinned, let auth = hello.auth {
-            if HelloAuth.verify(myScalar: myScalar, myHandle: myHandle, claimedHandle: from, auth: auth, nowMs: now),
-               firstUse(auth.tag, now: now) {
+            // 5.0 (PROTOCOL_v4.md section 6): an RPH2 tail verifies under the pair's K5. An RPH1
+            // tail is only taken from a device that has never sent a hybrid key, and not at all
+            // when the user requires post-quantum: from anyone else it is a downgrade.
+            let verified: Bool
+            if auth.version == 2 {
+                verified = pq.k5(from, info: PqPair.helloInfo).map { HelloAuth.verifyV2(k5Hello: $0, auth: auth, nowMs: now) } ?? false
+            } else {
+                if pq.requirePq || pq.mode(from) != .classic { return Self.refusePq }
+                verified = HelloAuth.verify(myScalar: myScalar, myHandle: myHandle, claimedHandle: from, auth: auth, nowMs: now)
+            }
+            if verified, firstUse(auth.tag, now: now) {
                 markTagged(from)
                 return nil
             }

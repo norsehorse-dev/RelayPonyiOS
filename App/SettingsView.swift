@@ -369,6 +369,14 @@ struct AdvancedView: View {
             }
 
             Section {
+                Toggle(isOn: Binding(get: { service.requirePq }, set: { service.requirePq = $0 })) {
+                    Text("Require post-quantum")
+                }
+            } footer: {
+                Text("Off by default. When on, this device only sends to and receives from paired devices whose pairing is post-quantum, and a paired device can't change its post-quantum key without pairing again.")
+            }
+
+            Section {
                 let _ = service.trustRevision
                 let unpaired = service.discoveredPeers.filter { !service.isPinned($0.recipientHandle) }
                 if unpaired.isEmpty {

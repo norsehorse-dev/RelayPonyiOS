@@ -302,6 +302,7 @@ public enum PairMessages {
 
     public static func kind(of plain: String) -> Kind {
         if plain.hasPrefix("RPS2|") { return .signal }
+        if plain.hasPrefix("RPS3|") { return .signal }      // 5.0, PROTOCOL_v4.md section 6
         if plain.hasPrefix("RPQ1|") { return .pairRequest }
         if plain.hasPrefix("RPA1|") { return .pairAck }
         if plain.hasPrefix("RPI1|") { return .inbox }

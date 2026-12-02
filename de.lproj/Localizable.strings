@@ -368,3 +368,14 @@
 "Post-quantum key (fingerprint)" = "Post-Quanten-Schlüssel (Fingerabdruck)";
 "Post-quantum pairing" = "Post-Quanten-Kopplung";
 "Not post-quantum yet. It switches by itself once both devices have RelayPony 5." = "Noch nicht post-quantensicher. Das ändert sich von selbst, sobald beide Geräte RelayPony 5 haben.";
+
+/* 5.0: using the post-quantum pairing */
+"Require post-quantum" = "Post-Quanten-Sicherheit verlangen";
+"Off by default. When on, this device only sends to and receives from paired devices whose pairing is post-quantum, and a paired device can't change its post-quantum key without pairing again." = "Standardmäßig aus. Wenn aktiviert, sendet und empfängt dieses Gerät nur mit gekoppelten Geräten, deren Kopplung post-quantensicher ist, und ein gekoppeltes Gerät kann seinen Post-Quanten-Schlüssel nicht ohne erneutes Koppeln ändern.";
+"Still setting up post-quantum keys with %@. Try again in a moment." = "Die Post-Quanten-Schlüssel mit %@ werden noch eingerichtet. Versuche es gleich noch einmal.";
+"%@ isn't on RelayPony 5 yet, and this device requires post-quantum." = "%@ hat noch nicht RelayPony 5, und dieses Gerät verlangt Post-Quanten-Sicherheit.";
+"%@ only takes post-quantum transfers from this device. Open RelayPony on both devices, then try again in a moment." = "%@ nimmt von diesem Gerät nur post-quantensichere Übertragungen an. Öffne RelayPony auf beiden Geräten und versuche es gleich noch einmal.";
+"Still setting up post-quantum keys with that device. Try again in a moment." = "Die Post-Quanten-Schlüssel mit diesem Gerät werden noch eingerichtet. Versuche es gleich noch einmal.";
+"That device isn't on RelayPony 5 yet, and this device requires post-quantum." = "Dieses Gerät hat noch nicht RelayPony 5, und hier wird Post-Quanten-Sicherheit verlangt.";
+"%@ has a new post-quantum key. The pairing was updated." = "%@ hat einen neuen Post-Quanten-Schlüssel. Die Kopplung wurde aktualisiert.";
+"%@ sent a new post-quantum key. Pair the two again to accept it." = "%@ hat einen neuen Post-Quanten-Schlüssel gesendet. Kopple die beiden Geräte erneut, um ihn anzunehmen.";

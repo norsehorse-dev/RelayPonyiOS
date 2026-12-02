@@ -240,6 +240,13 @@ public final class PairingService {
     public var pq: PqExchange?
     /// 5.0: this device's hybrid identity, so `open` also opens messages sealed to the hybrid key.
     public var pqIdentity: PqIdentity?
+    /// 5.0: the inbox and unpair notices keep their v3 format and tag, but go sealed to the peer's
+    /// hybrid key once it has one, so a recording can't be opened later (PROTOCOL_v4.md section 6).
+    public var pqLink: PqLink = .none
+
+    private func sealNotice(to peer: String, plain: String) throws -> Data {
+        try pqLink.sealToHybrid(peer, plain: plain) ?? PairMessages.seal(toHandle: peer, plain: plain)
+    }
 
     public init(identity: X25519Identity, myName: @escaping () -> String, myInbox: @escaping () -> String,
                 myRelay: @escaping () -> String, trust: TrustStore, routes: PeerRouteStore, mailer: @escaping Mailer,
@@ -343,14 +350,14 @@ public final class PairingService {
     /// The sealed RPI1 telling `peer` this device's current inbox.
     public func inboxAnnouncement(for peer: String) throws -> Data {
         let plain = try PairMessages.encodeInbox(.init(from: myHandle, to: peer, inboxId: myInbox(), relay: myRelay()), myScalar: myScalar)
-        return try PairMessages.seal(toHandle: peer, plain: plain)
+        return try sealNotice(to: peer, plain: plain)
     }
 
     /// The sealed RPU1 telling `peer` this device unpaired it (section 4.7). Build it before
     /// `forget`, while the peer is still pinned.
     public func unpairNotice(for peer: String) throws -> Data {
         let plain = try PairMessages.encodeUnpair(.init(from: myHandle, to: peer, atMs: now()), myScalar: myScalar)
-        return try PairMessages.seal(toHandle: peer, plain: plain)
+        return try sealNotice(to: peer, plain: plain)
     }
 
     /// Drop `peer`'s pin and relay route on this device.

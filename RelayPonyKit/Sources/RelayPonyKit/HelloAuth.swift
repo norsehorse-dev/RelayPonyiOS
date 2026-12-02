@@ -17,6 +17,8 @@ import CryptoKit
 public enum HelloAuth {
     public static let info = Data("relaypony/hello/v1".utf8)
     public static let magic = Data("RPH1".utf8)
+    /// 5.0: the same tail under the v2 pair key family (PROTOCOL_v4.md section 6).
+    public static let magicV2 = Data("RPH2".utf8)
     /// Magic, u64 time, 32-byte tag.
     public static let tailBytes = 4 + 8 + 32
     /// How far the sender's clock may be from ours.
@@ -27,7 +29,7 @@ public enum HelloAuth {
         return Data(bytes: &be, count: 8)
     }
 
-    static func mac(_ key: SymmetricKey, timeMs: Int64, body: Data) -> Data {
+    static func mac(_ key: SymmetricKey, timeMs: Int64, body: Data, magic: Data = HelloAuth.magic) -> Data {
         var input = magic
         input.append(u64(timeMs))
         input.append(body)
@@ -50,10 +52,40 @@ public enum HelloAuth {
         { body in (try? tail(myScalar: myScalar, myHandle: myHandle, peerHandle: peerHandle, body: body, timeMs: now())) ?? Data() }
     }
 
+    // MARK: 5.0, the same tail under the post-quantum pair key
+    //
+    //   tail = "RPH2" || u64be(timeMs) || HMAC(K5("relaypony/hello/v2"), "RPH2" || u64be(timeMs) || body)
+
+    /// The `RPH2` tail for `body`, under `k5Hello` = K5("relaypony/hello/v2") for the pair.
+    public static func tailV2(k5Hello: Data, body: Data, timeMs: Int64) -> Data {
+        var t = magicV2
+        t.append(u64(timeMs))
+        t.append(mac(SymmetricKey(data: k5Hello), timeMs: timeMs, body: body, magic: magicV2))
+        return t
+    }
+
+    /// A sender-side `RPH2` tail builder for `WireProtocol.writeHelloV2`.
+    public static func signerV2(k5Hello: Data,
+                                now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970 * 1000) })
+        -> @Sendable (Data) -> Data {
+        { body in tailV2(k5Hello: k5Hello, body: body, timeMs: now()) }
+    }
+
+    /// True if `auth` is an `RPH2` tail that verifies under `k5Hello`, with a fresh time.
+    public static func verifyV2(k5Hello: Data, auth: WireProtocol.HelloAuthTail, nowMs: Int64) -> Bool {
+        guard auth.version == 2, abs(nowMs - auth.timeMs) <= maxSkewMs else { return false }
+        let expected = mac(SymmetricKey(data: k5Hello), timeMs: auth.timeMs, body: auth.body, magic: magicV2)
+        guard expected.count == auth.tag.count else { return false }
+        var diff: UInt8 = 0
+        for (a, b) in zip(expected, auth.tag) { diff |= a ^ b }
+        return diff == 0
+    }
+
     /// True if `auth` proves `claimedHandle` sent the HELLO to this device, with a fresh time.
     public static func verify(myScalar: Data, myHandle: String, claimedHandle: String,
                               auth: WireProtocol.HelloAuthTail, nowMs: Int64) -> Bool {
-        guard abs(nowMs - auth.timeMs) <= maxSkewMs,
+        guard auth.version == 1,                               // an RPH2 tail never verifies as RPH1
+              abs(nowMs - auth.timeMs) <= maxSkewMs,
               let key = try? PairMessages.key(myScalar: myScalar, myHandle: myHandle, peerHandle: claimedHandle, info: info)
         else { return false }
         let expected = mac(key, timeMs: auth.timeMs, body: auth.body)

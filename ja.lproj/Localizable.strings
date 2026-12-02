@@ -367,3 +367,14 @@
 "Post-quantum key (fingerprint)" = "耐量子鍵 (フィンガープリント)";
 "Post-quantum pairing" = "耐量子ペアリング";
 "Not post-quantum yet. It switches by itself once both devices have RelayPony 5." = "まだ耐量子ではありません。両方のデバイスが RelayPony 5 になると自動で切り替わります。";
+
+/* 5.0: using the post-quantum pairing */
+"Require post-quantum" = "耐量子を必須にする";
+"Off by default. When on, this device only sends to and receives from paired devices whose pairing is post-quantum, and a paired device can't change its post-quantum key without pairing again." = "既定ではオフです。オンにすると、このデバイスはペアリングが耐量子になっているペア設定済みデバイスとだけ送受信し、ペア設定済みデバイスは再度ペアリングしない限り耐量子鍵を変更できません。";
+"Still setting up post-quantum keys with %@. Try again in a moment." = "%@ との耐量子鍵をまだ設定中です。少ししてからもう一度お試しください。";
+"%@ isn't on RelayPony 5 yet, and this device requires post-quantum." = "%@ はまだ RelayPony 5 ではなく、このデバイスは耐量子を必須にしています。";
+"%@ only takes post-quantum transfers from this device. Open RelayPony on both devices, then try again in a moment." = "%@ はこのデバイスからの耐量子の転送だけを受け付けます。両方のデバイスで RelayPony を開き、少ししてからもう一度お試しください。";
+"Still setting up post-quantum keys with that device. Try again in a moment." = "そのデバイスとの耐量子鍵をまだ設定中です。少ししてからもう一度お試しください。";
+"That device isn't on RelayPony 5 yet, and this device requires post-quantum." = "そのデバイスはまだ RelayPony 5 ではなく、このデバイスは耐量子を必須にしています。";
+"%@ has a new post-quantum key. The pairing was updated." = "%@ の耐量子鍵が新しくなりました。ペアリングを更新しました。";
+"%@ sent a new post-quantum key. Pair the two again to accept it." = "%@ が新しい耐量子鍵を送ってきました。受け入れるには、もう一度ペアリングしてください。";

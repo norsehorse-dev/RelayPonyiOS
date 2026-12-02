@@ -369,3 +369,14 @@
 "Post-quantum key (fingerprint)" = "Post-quantum key (fingerprint)";
 "Post-quantum pairing" = "Post-quantum pairing";
 "Not post-quantum yet. It switches by itself once both devices have RelayPony 5." = "Not post-quantum yet. It switches by itself once both devices have RelayPony 5.";
+
+/* 5.0: using the post-quantum pairing */
+"Require post-quantum" = "Require post-quantum";
+"Off by default. When on, this device only sends to and receives from paired devices whose pairing is post-quantum, and a paired device can't change its post-quantum key without pairing again." = "Off by default. When on, this device only sends to and receives from paired devices whose pairing is post-quantum, and a paired device can't change its post-quantum key without pairing again.";
+"Still setting up post-quantum keys with %@. Try again in a moment." = "Still setting up post-quantum keys with %@. Try again in a moment.";
+"%@ isn't on RelayPony 5 yet, and this device requires post-quantum." = "%@ isn't on RelayPony 5 yet, and this device requires post-quantum.";
+"%@ only takes post-quantum transfers from this device. Open RelayPony on both devices, then try again in a moment." = "%@ only takes post-quantum transfers from this device. Open RelayPony on both devices, then try again in a moment.";
+"Still setting up post-quantum keys with that device. Try again in a moment." = "Still setting up post-quantum keys with that device. Try again in a moment.";
+"That device isn't on RelayPony 5 yet, and this device requires post-quantum." = "That device isn't on RelayPony 5 yet, and this device requires post-quantum.";
+"%@ has a new post-quantum key. The pairing was updated." = "%@ has a new post-quantum key. The pairing was updated.";
+"%@ sent a new post-quantum key. Pair the two again to accept it." = "%@ sent a new post-quantum key. Pair the two again to accept it.";

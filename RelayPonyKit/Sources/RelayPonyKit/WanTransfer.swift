@@ -101,6 +101,15 @@ public final class WanTransfer: ObservableObject {
     /// sealed inbox messages open whether they were sealed to the age1 handle or the hybrid key.
     public var pqIdentitySecret: String?
 
+    /// 5.0: each paired device's post-quantum state (PROTOCOL_v4.md section 6). The default treats
+    /// every peer as a 4.x device.
+    private let pq: PqLink
+
+    /// 5.0: a send was held back, either because the key exchange with this peer isn't finished
+    /// (`.pending`; the app pushes it along) or because the user requires post-quantum and the peer
+    /// is a 4.x device (`.classic`). Called after the send is reported failed.
+    public var onPqBlocked: (@MainActor (String, PqMode) -> Void)?
+
     /// Keep polling while the pair sheet is up.
     private var held = false
 
@@ -167,7 +176,9 @@ public final class WanTransfer: ObservableObject {
                 stunHost: String = "api.carrierpony.com",
                 stunPort: UInt16 = 3478,
                 sealedPeers: SealedPeerStore = .shared,
-                routing: InboxRouting? = nil) {
+                routing: InboxRouting? = nil,
+                pq: PqLink = .none) {
+        self.pq = pq
         self.myScalar = myScalar
         self.myHandle = myHandle
         self.identitySecretKey = identitySecretKey
@@ -180,12 +191,12 @@ public final class WanTransfer: ObservableObject {
         let handle = myHandle
         self.signaling = RelaySignaling(
             selfHandle: myHandle,
-            sealer: { blob in try? SealedSignal.seal(blob, myScalar: scalar, myHandle: handle) },
+            sealer: { blob in try? SealedSignal.seal(blob, myScalar: scalar, myHandle: handle, pq: pq) },
             sealedPeer: { peer in sealedPeers.contains(peer) },
             routing: routing
         )
         WanSpool.sweep()
-        let keys = PonyPeerKeyProvider(myScalar: myScalar, myHandle: myHandle)
+        let keys = PonyPeerKeyProvider(myScalar: myScalar, myHandle: myHandle, pq: pq)
         self.wan = try? PonyDirectWan(stun: .init(host: stunHost, port: stunPort),
                                       keys: keys, signaling: signaling)
 
@@ -246,6 +257,18 @@ public final class WanTransfer: ObservableObject {
             onSendFinished?(peer, false)
             return
         }
+        // 5.0: a device that has sent a hybrid key is never sent to on the 4.x forms. Until the
+        // exchange with it finishes, the send waits for the user to try again.
+        let mode = pq.mode(peer)
+        if mode == .pending || (mode == .classic && pq.requirePq) {
+            sendStatusByPeer[peer] = mode == .pending
+                ? String(localized: "Still setting up post-quantum keys with that device. Try again in a moment.")
+                : String(localized: "That device isn't on RelayPony 5 yet, and this device requires post-quantum.")
+            onSendPhase?(peer, .failed)
+            onSendFinished?(peer, false)
+            onPqBlocked?(peer, mode)
+            return
+        }
         guard (try? X25519Recipient(ageRecipient: peer)) != nil else {
             sendStatusByPeer[peer] = String(localized: "Couldn't prepare files: not a valid device key")
             onSendPhase?(peer, .failed)
@@ -292,9 +315,16 @@ public final class WanTransfer: ObservableObject {
         let handle = job.senderHandle
         let cancel = job.cancel
         let counter = ByteCounter(total: files.reduce(Int64(0)) { $0 + $1.size })
+        let pq = self.pq
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             do {
-                let recipient = try X25519Recipient(ageRecipient: peer)
+                // 5.0: to the hybrid key when the pair is post-quantum, else to the handle (a 4.x peer).
+                let recipient: any AgeRecipient
+                if pq.mode(peer) == .ready, let peerPq = pq.peerPq(peer) {
+                    recipient = try PqPair.recipient(pqPublicKey: peerPq)
+                } else {
+                    recipient = try X25519Recipient(ageRecipient: peer)
+                }
                 let counted: (Data) -> Void = { data in
                     pipe.write(data)
                     if let f = counter.add(data.count) {
@@ -361,7 +391,7 @@ public final class WanTransfer: ObservableObject {
 
     private func shipViaRelay(peer: String) {
         guard let job = sendJobs[peer], !job.shipping,
-              let key = PonyPeerKeyProvider(myScalar: myScalar, myHandle: myHandle).pairKey(forPeer: peer) else { return }
+              let key = PonyPeerKeyProvider(myScalar: myScalar, myHandle: myHandle, pq: pq).pairKey(forPeer: peer) else { return }
         job.shipping = true
         job.usingRelay = true
         sendStatusByPeer[peer] = String(localized: "Sending via relay…")
@@ -466,6 +496,7 @@ public final class WanTransfer: ObservableObject {
     private func decodeAndFile(peer: String, spoolURL: URL) {
         receiveStatus = String(localized: "Receiving…")
         let secret = identitySecretKey
+        let pqSecret = pqIdentitySecret
         let dir = saveDirectory()
         let myName = deviceName
         let myHandleLocal = myHandle
@@ -473,7 +504,7 @@ public final class WanTransfer: ObservableObject {
         Task.detached { [weak self] in
             defer { try? FileManager.default.removeItem(at: spoolURL) }
             do {
-                let identity = try X25519Identity(ageIdentity: secret)
+                let identity = try DeviceOpenIdentity(identitySecretKey: secret, pqIdentitySecret: pqSecret)
                 guard let consumer = InputStream(url: spoolURL) else {
                     throw SessionError.fileIO("cannot reopen the received data")
                 }
@@ -551,12 +582,13 @@ public final class WanTransfer: ObservableObject {
         var identities: [any AgeIdentity] = [identity]
         if let pq = pqIdentitySecret.flatMap({ try? PqIdentity(secretString: $0) }) { identities.append(pq.hybrid) }
         guard let plain = try? PairMessages.open(bytes, identities: identities) else { return }
-        guard plain.hasPrefix(SealedSignal.prefix + "|") else {
+        guard plain.hasPrefix(SealedSignal.prefix + "|") || plain.hasPrefix(SealedSignal.prefixV3 + "|") else {
             onInboxMessage?(plain)
             return
         }
         // parse() authenticates `from` with the signal MAC, so the trust gate checks a proven sender.
-        guard let b = try? SealedSignal.parse(plain, myScalar: myScalar, myHandle: myHandle), isPinned(b.from) else { return }
+        // It also refuses an RPS2 from a pair that is post-quantum.
+        guard let b = try? SealedSignal.parse(plain, myScalar: myScalar, myHandle: myHandle, pq: pq), isPinned(b.from) else { return }
         if !sealedPeers.contains(b.from) { sealedPeers.mark(b.from) }
         if let routing {
             if viaInbox {
@@ -619,7 +651,7 @@ public final class WanTransfer: ObservableObject {
 
     private func armRelayReceive(peer: String) {
         guard let rj = recvJobs[peer], rj.relay == nil,
-              let key = PonyPeerKeyProvider(myScalar: myScalar, myHandle: myHandle).pairKey(forPeer: peer) else { return }
+              let key = PonyPeerKeyProvider(myScalar: myScalar, myHandle: myHandle, pq: pq).pairKey(forPeer: peer) else { return }
         rj.usingRelay = true
         receiveStatus = String(localized: "Receiving via relay…")
         let ch = RelayStreamChannel(pairKey: key, selfHandle: myHandle, peerHandle: peer, peerRelayBase: peerRelayBase(peer))

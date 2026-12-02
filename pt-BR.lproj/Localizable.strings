@@ -368,3 +368,14 @@
 "Post-quantum key (fingerprint)" = "Chave pós-quântica (impressão digital)";
 "Post-quantum pairing" = "Pareamento pós-quântico";
 "Not post-quantum yet. It switches by itself once both devices have RelayPony 5." = "Ainda não é pós-quântico. Muda sozinho quando os dois dispositivos tiverem o RelayPony 5.";
+
+/* 5.0: using the post-quantum pairing */
+"Require post-quantum" = "Exigir pós-quântico";
+"Off by default. When on, this device only sends to and receives from paired devices whose pairing is post-quantum, and a paired device can't change its post-quantum key without pairing again." = "Desativado por padrão. Quando ativado, este dispositivo só envia e recebe com dispositivos pareados cujo pareamento seja pós-quântico, e um dispositivo pareado não pode trocar sua chave pós-quântica sem parear de novo.";
+"Still setting up post-quantum keys with %@. Try again in a moment." = "As chaves pós-quânticas com %@ ainda estão sendo configuradas. Tente de novo em instantes.";
+"%@ isn't on RelayPony 5 yet, and this device requires post-quantum." = "%@ ainda não tem o RelayPony 5, e este dispositivo exige pós-quântico.";
+"%@ only takes post-quantum transfers from this device. Open RelayPony on both devices, then try again in a moment." = "%@ só aceita transferências pós-quânticas deste dispositivo. Abra o RelayPony nos dois dispositivos e tente de novo em instantes.";
+"Still setting up post-quantum keys with that device. Try again in a moment." = "As chaves pós-quânticas com esse dispositivo ainda estão sendo configuradas. Tente de novo em instantes.";
+"That device isn't on RelayPony 5 yet, and this device requires post-quantum." = "Esse dispositivo ainda não tem o RelayPony 5, e este dispositivo exige pós-quântico.";
+"%@ has a new post-quantum key. The pairing was updated." = "%@ tem uma nova chave pós-quântica. O pareamento foi atualizado.";
+"%@ sent a new post-quantum key. Pair the two again to accept it." = "%@ enviou uma nova chave pós-quântica. Pareie os dois de novo para aceitá-la.";

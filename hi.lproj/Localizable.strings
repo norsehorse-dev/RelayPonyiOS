@@ -369,3 +369,14 @@
 "Post-quantum key (fingerprint)" = "पोस्ट-क्वांटम कुंजी (फ़िंगरप्रिंट)";
 "Post-quantum pairing" = "पोस्ट-क्वांटम पेयरिंग";
 "Not post-quantum yet. It switches by itself once both devices have RelayPony 5." = "अभी पोस्ट-क्वांटम नहीं है। दोनों डिवाइस पर RelayPony 5 होते ही यह अपने आप बदल जाएगा।";
+
+/* 5.0: using the post-quantum pairing */
+"Require post-quantum" = "पोस्ट-क्वांटम अनिवार्य करें";
+"Off by default. When on, this device only sends to and receives from paired devices whose pairing is post-quantum, and a paired device can't change its post-quantum key without pairing again." = "डिफ़ॉल्ट रूप से बंद। चालू होने पर यह डिवाइस केवल उन्हीं पेयर किए गए डिवाइस को भेजता और उनसे प्राप्त करता है जिनकी पेयरिंग पोस्ट-क्वांटम है, और कोई पेयर किया गया डिवाइस दोबारा पेयर किए बिना अपनी पोस्ट-क्वांटम कुंजी नहीं बदल सकता।";
+"Still setting up post-quantum keys with %@. Try again in a moment." = "%@ के साथ पोस्ट-क्वांटम कुंजियाँ अभी सेट हो रही हैं। थोड़ी देर में फिर कोशिश करें।";
+"%@ isn't on RelayPony 5 yet, and this device requires post-quantum." = "%@ पर अभी RelayPony 5 नहीं है, और इस डिवाइस पर पोस्ट-क्वांटम अनिवार्य है।";
+"%@ only takes post-quantum transfers from this device. Open RelayPony on both devices, then try again in a moment." = "%@ इस डिवाइस से केवल पोस्ट-क्वांटम ट्रांसफ़र स्वीकार करता है। दोनों डिवाइस पर RelayPony खोलें, फिर थोड़ी देर में दोबारा कोशिश करें।";
+"Still setting up post-quantum keys with that device. Try again in a moment." = "उस डिवाइस के साथ पोस्ट-क्वांटम कुंजियाँ अभी सेट हो रही हैं। थोड़ी देर में फिर कोशिश करें।";
+"That device isn't on RelayPony 5 yet, and this device requires post-quantum." = "उस डिवाइस पर अभी RelayPony 5 नहीं है, और इस डिवाइस पर पोस्ट-क्वांटम अनिवार्य है।";
+"%@ has a new post-quantum key. The pairing was updated." = "%@ की पोस्ट-क्वांटम कुंजी नई है। पेयरिंग अपडेट कर दी गई।";
+"%@ sent a new post-quantum key. Pair the two again to accept it." = "%@ ने नई पोस्ट-क्वांटम कुंजी भेजी है। इसे स्वीकार करने के लिए दोनों को फिर से पेयर करें।";

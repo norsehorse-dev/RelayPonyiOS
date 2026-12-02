@@ -138,6 +138,8 @@ public enum WireProtocol {
         public let timeMs: Int64
         public let tag: Data
         public let body: Data
+        /// 1 for an `RPH1` tail (X25519 pair key), 2 for `RPH2` (the post-quantum pair key, 5.0).
+        public var version: Int = 1
     }
 
     public enum WireError: Error, Equatable {
@@ -278,11 +280,15 @@ public enum WireProtocol {
 
         // 4.0: a sender tag tail may follow (section 9.1). Anything else trailing stays ignored.
         var auth: HelloAuthTail?
-        if p.count - i >= HelloAuth.tailBytes, p.subdata(in: i..<(i + 4)) == HelloAuth.magic {
-            var t: UInt64 = 0
-            for k in 0..<8 { t = (t << 8) | UInt64(p[i + 4 + k]) }
-            auth = HelloAuthTail(timeMs: Int64(bitPattern: t), tag: p.subdata(in: (i + 12)..<(i + 44)),
-                                 body: p.subdata(in: 0..<i))
+        if p.count - i >= HelloAuth.tailBytes {
+            let magic = p.subdata(in: i..<(i + 4))
+            let tailVersion = magic == HelloAuth.magic ? 1 : (magic == HelloAuth.magicV2 ? 2 : 0)
+            if tailVersion != 0 {
+                var t: UInt64 = 0
+                for k in 0..<8 { t = (t << 8) | UInt64(p[i + 4 + k]) }
+                auth = HelloAuthTail(timeMs: Int64(bitPattern: t), tag: p.subdata(in: (i + 12)..<(i + 44)),
+                                     body: p.subdata(in: 0..<i), version: tailVersion)
+            }
         }
         return Hello(version: version, schemeId: scheme, deviceName: name, recipientHandle: handle, caps: caps, auth: auth)
     }

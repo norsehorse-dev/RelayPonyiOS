@@ -217,29 +217,31 @@ public struct PqPeer: Equatable {
     }
 }
 
-/// Per-peer post-quantum state, keyed by handle.
-public protocol PqPeerStore: AnyObject {
+/// Per-peer post-quantum state, keyed by handle. Implementations are thread-safe: the transfer
+/// paths read it from their own queues through `PqLink`.
+public protocol PqPeerStore: AnyObject, Sendable {
     func get(_ handle: String) -> PqPeer?
     func put(_ peer: PqPeer, for handle: String)
     func remove(_ handle: String)
     func all() -> [String: PqPeer]
 }
 
-public final class InMemoryPqPeerStore: PqPeerStore {
+public final class InMemoryPqPeerStore: PqPeerStore, @unchecked Sendable {
     private var peers: [String: PqPeer] = [:]
+    private let lock = NSLock()
     public init() {}
-    public func get(_ handle: String) -> PqPeer? { peers[handle] }
-    public func put(_ peer: PqPeer, for handle: String) { peers[handle] = peer }
-    public func remove(_ handle: String) { peers[handle] = nil }
-    public func all() -> [String: PqPeer] { peers }
+    public func get(_ handle: String) -> PqPeer? { lock.lock(); defer { lock.unlock() }; return peers[handle] }
+    public func put(_ peer: PqPeer, for handle: String) { lock.lock(); peers[handle] = peer; lock.unlock() }
+    public func remove(_ handle: String) { lock.lock(); peers[handle] = nil; lock.unlock() }
+    public func all() -> [String: PqPeer] { lock.lock(); defer { lock.unlock() }; return peers }
 }
 
 /// The records as one JSON object (`handle: line`) in a single secret item: on a device, the
 /// Keychain, through an `IdentityStore`. Loaded once and cached; every change rewrites the item.
-/// Main-thread use only, like the exchange that owns it.
-public final class SecretPqPeerStore: PqPeerStore {
+public final class SecretPqPeerStore: PqPeerStore, @unchecked Sendable {
     private let backing: IdentityStore
     private var cache: [String: PqPeer]?
+    private let lock = NSLock()
 
     public init(backing: IdentityStore) { self.backing = backing }
 
@@ -261,10 +263,99 @@ public final class SecretPqPeerStore: PqPeerStore {
         try? backing.saveSecret(text)
     }
 
-    public func get(_ handle: String) -> PqPeer? { load()[handle] }
-    public func put(_ peer: PqPeer, for handle: String) { var m = load(); m[handle] = peer; save(m) }
-    public func remove(_ handle: String) { var m = load(); m[handle] = nil; save(m) }
-    public func all() -> [String: PqPeer] { load() }
+    public func get(_ handle: String) -> PqPeer? { lock.lock(); defer { lock.unlock() }; return load()[handle] }
+    public func put(_ peer: PqPeer, for handle: String) { lock.lock(); defer { lock.unlock() }; var m = load(); m[handle] = peer; save(m) }
+    public func remove(_ handle: String) { lock.lock(); defer { lock.unlock() }; var m = load(); m[handle] = nil; save(m) }
+    public func all() -> [String: PqPeer] { lock.lock(); defer { lock.unlock() }; return load() }
+}
+
+// MARK: - What the transfer paths ask (section 6)
+
+/// Where a paired device stands.
+public enum PqMode: Equatable, Sendable {
+    /// It has never sent a hybrid key: a 4.x device. The v3 forms apply.
+    case classic
+    /// It has sent a hybrid key but the exchange isn't finished. Nothing is sent until it is.
+    case pending
+    /// Both secrets are held and the peer has proven it. The v4 forms apply.
+    case ready
+}
+
+/// Each paired device's post-quantum state as the transfer paths see it (PROTOCOL_v4.md section 6):
+/// read straight from the peer store, so it is safe from any thread, plus the user's "require
+/// post-quantum" setting. `PqLink.none` treats every peer as a 4.x device.
+public final class PqLink: @unchecked Sendable {
+    public static let none = PqLink()
+
+    private let myScalar: Data
+    private let myHandle: String
+    private let myPqId: String
+    private let store: PqPeerStore?
+    private let lock = NSLock()
+    private var requireFlag = false
+
+    private init() {
+        myScalar = Data(); myHandle = ""; myPqId = ""; store = nil
+    }
+
+    public init(myScalar: Data, myHandle: String, myPqPublicKey: Data, store: PqPeerStore) {
+        self.myScalar = myScalar
+        self.myHandle = myHandle
+        self.myPqId = PqPair.pqId(handle: myHandle, pqPublicKey: myPqPublicKey)
+        self.store = store
+    }
+
+    /// The user only wants post-quantum transfers (Advanced).
+    public var requirePq: Bool {
+        get { lock.lock(); defer { lock.unlock() }; return requireFlag }
+        set { lock.lock(); requireFlag = newValue; lock.unlock() }
+    }
+
+    public func mode(_ peer: String) -> PqMode {
+        guard let rec = store?.get(peer), rec.peerPq != nil else { return .classic }
+        return rec.hasBoth && rec.confirmed ? .ready : .pending
+    }
+
+    /// The peer's hybrid public key, or nil if it never sent one.
+    public func peerPq(_ peer: String) -> Data? { store?.get(peer)?.peerPq }
+
+    /// The pair secret, or nil until both encapsulations are in.
+    public func pairSecret(_ peer: String) -> Data? {
+        guard let rec = store?.get(peer), let peerPq = rec.peerPq, let ssOut = rec.ssOut, let ssIn = rec.ssIn else { return nil }
+        return try? PqPair.pairSecret(handleA: myHandle, pqIdA: myPqId, ssFromA: ssOut,
+                                      handleB: peer, pqIdB: PqPair.pqId(handle: peer, pqPublicKey: peerPq), ssFromB: ssIn)
+    }
+
+    /// K5(`info`) for the pair, or nil until both encapsulations are in.
+    public func k5(_ peer: String, info: String) -> Data? {
+        guard let secret = pairSecret(peer) else { return nil }
+        return try? PqPair.k5(myScalar: myScalar, myHandle: myHandle, peerHandle: peer, pairSecret: secret, info: info)
+    }
+
+    /// age-seal `plain` to the peer's hybrid key, or nil if it never sent one (the caller then
+    /// seals to the age1 handle, as 4.x does). For the notices whose format did not change in v4.
+    public func sealToHybrid(_ peer: String, plain: String) -> Data? {
+        guard let peerPq = peerPq(peer), let recipient = try? PqPair.recipient(pqPublicKey: peerPq) else { return nil }
+        return try? Age.encrypt(plaintext: Data(plain.utf8), to: [recipient])
+    }
+}
+
+/// Both of this device's identities as one age identity, so everything it opens (PAIR frames,
+/// inbox messages, transfers) may be sealed to the age1 handle or to the hybrid key.
+public struct DeviceOpenIdentity: AgeIdentity {
+    private let x25519: X25519Identity
+    private let hybrid: HybridIdentity?
+
+    /// `pqIdentitySecret` is the `AGE-SECRET-KEY-PQ-1...` string, or nil for the X25519 key alone.
+    public init(identitySecretKey: String, pqIdentitySecret: String?) throws {
+        x25519 = try X25519Identity(ageIdentity: identitySecretKey)
+        hybrid = pqIdentitySecret.flatMap { try? PqIdentity(secretString: $0).hybrid }
+    }
+
+    public func unwrap(stanza: Stanza) throws -> Data? {
+        if let key = try x25519.unwrap(stanza: stanza) { return key }
+        return try hybrid?.unwrap(stanza: stanza)
+    }
 }
 
 // MARK: - Key exchange
@@ -288,7 +379,14 @@ public final class PqExchange {
         case ready(String)
         /// This handle sent a different hybrid key than the one on record; the exchange started over.
         case keyChanged(String)
+        /// This handle sent a different hybrid key and `allowKeyChange` said no. Nothing changed.
+        case keyChangeRefused(String)
     }
+
+    /// Whether a paired device may replace the hybrid key on record. The key message is tagged
+    /// under the X25519 pair key, so with "require post-quantum" on the app answers no: the two
+    /// devices then have to be paired again for a new key to be taken.
+    public var allowKeyChange: () -> Bool = { true }
 
     public nonisolated static let prefix = "RPG1"
     /// How often `start` will re-send to one peer without being forced.
@@ -362,7 +460,13 @@ public final class PqExchange {
 
         // A different hybrid key: the peer was restored or reinstalled. Start over with the new one.
         let keyChanged = rec.peerPq != nil && rec.peerPq != msg.pq
-        if keyChanged { rec = PqPeer(sentAtMs: rec.sentAtMs) }
+        if keyChanged {
+            guard allowKeyChange() else {
+                onEvent(.keyChangeRefused(msg.from))
+                return
+            }
+            rec = PqPeer(sentAtMs: rec.sentAtMs)
+        }
 
         // Our encapsulation to their key, made once per peer key. It also proves the key is well
         // formed: a malformed one fails here and the message is dropped before anything is stored.
