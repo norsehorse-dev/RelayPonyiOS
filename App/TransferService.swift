@@ -88,6 +88,14 @@ final class TransferService: ObservableObject {
     private var browser: BonjourBrowser?
     private let trustStore: TrustStore
     private let myScalarData: Data
+    /// 5.0: this device's post-quantum identity (PROTOCOL_v4.md section 2). Nil only if the
+    /// identity failed to load.
+    private let pqIdentity: PqIdentity?
+    /// 5.0: each paired device's key exchange state, in the Keychain.
+    private let pqPeerStore: PqPeerStore = SecretPqPeerStore(
+        backing: KeychainIdentityStore(account: "pq-peers", accessGroup: SharedContainer.keychainAccessGroup))
+    /// 5.0: the key exchange with paired devices (section 4). Built lazily, like `wan`.
+    private(set) lazy var pqExchange: PqExchange? = makePqExchange()
     /// WAN-direct transfer engine for paired devices that aren't on the same LAN. Nil if the
     /// identity failed to load. Built lazily so its self-capturing closures are set up only
     /// after this object is fully initialized.
@@ -201,12 +209,15 @@ final class TransferService: ObservableObject {
             handle = loaded.recipientHandle
             secretKey = loaded.identity.ageIdentityString
             myScalarData = loaded.privateScalar
+            // If this ever fails the app still works, on the 4.x forms only.
+            pqIdentity = try? DeviceIdentity.loadOrCreatePq(store: Self.pqIdentityStore())
             ready = true
             errorMessage = nil
         } catch {
             handle = ""
             secretKey = ""
             myScalarData = Data()
+            pqIdentity = nil
             ready = false
             errorMessage = "Identity load failed: \(error.localizedDescription)"
         }
@@ -224,6 +235,62 @@ final class TransferService: ObservableObject {
             Task { @MainActor in self?.wifiAvailable = up }
         }
         wifiMonitor.start(queue: DispatchQueue(label: "relaypony.wifi"))
+
+        // Pairs made before 5.0, and any exchange a lost message left unfinished.
+        Task { @MainActor [weak self] in self?.startPqExchanges() }
+    }
+
+    // MARK: - 5.0 post-quantum key exchange (PROTOCOL_v4.md section 4)
+
+    /// Where the hybrid identity lives: its own Keychain item, so the X25519 one is untouched.
+    private static func pqIdentityStore() -> KeychainIdentityStore {
+        KeychainIdentityStore(account: "device-pq-identity", accessGroup: SharedContainer.keychainAccessGroup)
+    }
+
+    /// The fingerprint of this device's post-quantum key, bound to its handle. Shown in Settings.
+    var pqFingerprint: String {
+        pqIdentity.map { PqPair.pqId(handle: handle, pqPublicKey: $0.publicKey) } ?? ""
+    }
+
+    /// Whether the pairing with `handle` is post-quantum yet (shown in the paired devices list).
+    func isPostQuantum(_ handle: String) -> Bool { pqExchange?.isReady(handle) ?? false }
+
+    private func makePqExchange() -> PqExchange? {
+        guard ready, let pqIdentity else { return nil }
+        let exchange = PqExchange(
+            myScalar: myScalarData, myHandle: handle, pqIdentity: pqIdentity, trust: trustStore, store: pqPeerStore,
+            send: { [weak self] peer, payload in self?.sendPqMessage(peer: peer, payload: payload) }
+        )
+        exchange.onEvent = { [weak self] _ in
+            self?.trustRevision += 1
+            self?.refreshPaired()
+        }
+        return exchange
+    }
+
+    /// A key message goes to the peer's inbox on its relay when there is a route and relays are
+    /// allowed, and over the LAN when the peer is in sight. No waiting for discovery: this runs often.
+    private func sendPqMessage(peer: String, payload: Data) {
+        if !lanOnly, let r = routing.routes.route(for: peer) {
+            let client = routing.client(for: r.relay)
+            Task { try? await client.mboxSend(r.inboxId, payload: payload) }
+        }
+        deliverPairOverLan(peer: peer, payload: payload, retries: 0)
+    }
+
+    /// Nudge the exchange with every paired device that isn't post-quantum yet. Throttled per peer.
+    private func startPqExchanges() {
+        guard pairing != nil, let pqExchange else { return }      // the pairing service handles the replies
+        for device in trustStore.all() { pqExchange.start(device.recipientHandle) }
+    }
+
+    /// A paired device in sight that isn't post-quantum yet: offer it our hybrid key over the LAN.
+    /// A 4.x device drops the message; the exchange throttles itself to once a minute per peer.
+    private func nudgePqForDiscovered() {
+        guard pairing != nil, let pqExchange else { return }
+        for peer in discoveredPeers where peer.pairCapable && isPinned(peer.recipientHandle) {
+            pqExchange.start(peer.recipientHandle)
+        }
     }
 
     /// Connect the pair sheet's model to the pairing service and the rest of the app.
@@ -241,6 +308,7 @@ final class TransferService: ObservableObject {
             guard let self else { return }
             try? self.trustStore.pin(handle: peer.handle, name: peer.name, nowMs: Int64(Date().timeIntervalSince1970 * 1000))
             self.routing.routes.put(PeerRoute(inboxId: peer.inboxId, relay: peer.relay), for: peer.handle)
+            if self.pairing != nil { self.pqExchange?.start(peer.handle, force: true) }
         }
         pair.isLanOnly = { [weak self] in self?.lanOnly ?? false }
         pair.makeWordCode = { [weak self] in
@@ -274,6 +342,7 @@ final class TransferService: ObservableObject {
             guard let plain = try? PairMessages.encodeInbox(a, myScalar: scalar) else { return nil }
             return try? PairMessages.seal(toHandle: peer, plain: plain)
         }
+        engine.pqIdentitySecret = pqIdentity?.secretString
         engine.onInboxMessage = { [weak self] plain in _ = self?.pairing?.onSealedPlain(plain) }
         engine.onReceived = { [weak self] batch in self?.recordWanReceived(batch) }
         engine.onSendFinished = { [weak self] peer, success in
@@ -314,6 +383,8 @@ final class TransferService: ObservableObject {
                 Task { @MainActor in self?.deliverPairOverLan(peer: peer, payload: payload) }
             }
         )
+        service.pq = pqExchange
+        service.pqIdentity = pqIdentity
         service.onEvent = { [weak self] ev in
             guard let self else { return }
             switch ev {
@@ -496,7 +567,9 @@ final class TransferService: ObservableObject {
     func makeBackup(passphrase: String) -> Data? {
         guard ready else { return nil }
         return try? IdentityBackup.export(passphrase: passphrase, identitySecret: secretKey, devices: trustStore.all(),
-                                          inboxId: routing.myInboxId, routes: routing.routes.all())
+                                          inboxId: routing.myInboxId, routes: routing.routes.all(),
+                                          pqIdentitySecret: pqIdentity?.secretString,
+                                          pqPeers: pqPeerStore.all().mapValues { $0.encode() })
     }
 
     /// Import a backup: persist its keypair (takes effect next launch) and merge its paired devices
@@ -511,6 +584,14 @@ final class TransferService: ObservableObject {
             }
             for (h, r) in imported.routes { routing.routes.put(r, for: h) }
             if let inbox = imported.inboxId { routing.setInboxId(inbox) }
+            // A format 1 backup has no post-quantum identity: this device keeps its own. Pair
+            // secrets only make sense with the hybrid key they were made for.
+            if let pqSecret = imported.pqIdentitySecret {
+                try Self.pqIdentityStore().saveSecret(pqSecret)
+                for (h, line) in imported.pqPeers {
+                    if let peer = PqPeer.decode(line) { pqPeerStore.put(peer, for: h) }
+                }
+            }
             trustRevision += 1
             refreshPaired()
             identityBackupStatus = String(localized: "Imported \(imported.devices.count) device(s). Restart RelayPony to switch to the imported identity.", bundle: .language)
@@ -756,7 +837,10 @@ final class TransferService: ObservableObject {
         let browser = BonjourBrowser()
         browser.start(onPeers: { peers in
             // Bonjour reports this device's own advertisement too; it is never a peer (#6).
-            Task { @MainActor in self.discoveredPeers = peers.filter { $0.recipientHandle != self.handle } }
+            Task { @MainActor in
+                self.discoveredPeers = peers.filter { $0.recipientHandle != self.handle }
+                self.nudgePqForDiscovered()
+            }
         })
         self.browser = browser
     }

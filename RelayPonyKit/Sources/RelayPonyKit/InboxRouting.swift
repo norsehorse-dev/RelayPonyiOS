@@ -234,6 +234,13 @@ public final class PairingService {
 
     public var onEvent: (Event) -> Void = { _ in }
 
+    /// 5.0: the post-quantum key exchange (PROTOCOL_v4.md section 4). When set, it is started for
+    /// every device this service pins, fed every `RPG1` that arrives, and told when a device is
+    /// forgotten. Nil keeps the 4.x behaviour exactly.
+    public var pq: PqExchange?
+    /// 5.0: this device's hybrid identity, so `open` also opens messages sealed to the hybrid key.
+    public var pqIdentity: PqIdentity?
+
     public init(identity: X25519Identity, myName: @escaping () -> String, myInbox: @escaping () -> String,
                 myRelay: @escaping () -> String, trust: TrustStore, routes: PeerRouteStore, mailer: @escaping Mailer,
                 now: @escaping () -> Int64 = { Int64(Date().timeIntervalSince1970 * 1000) }) {
@@ -276,7 +283,10 @@ public final class PairingService {
         }
         let ack = try PairMessages.encodeAck(.init(handleA: myHandle, handleB: req.handle, nonceB: req.nonceB, ok: accept), myScalar: myScalar)
         mailer(req.handle, req.relay, req.inboxId, try PairMessages.seal(toHandle: req.handle, plain: ack))
-        if accept { onEvent(.paired(handle: req.handle, name: req.name)) }
+        if accept {
+            onEvent(.paired(handle: req.handle, name: req.name))
+            pq?.start(req.handle, force: true)
+        }
     }
 
     public func cancelWaiting(nonceB: Data) { scanner.cancel(nonceB: nonceB) }
@@ -297,6 +307,7 @@ public final class PairingService {
             try? trust.pin(handle: out.qr.recipientHandle, name: out.qr.deviceName, nowMs: now())
             routes.put(PeerRoute(inboxId: out.qr.inboxId, relay: out.qr.relay), for: out.qr.recipientHandle)
             onEvent(.paired(handle: out.qr.recipientHandle, name: out.qr.deviceName))
+            pq?.start(out.qr.recipientHandle, force: true)
         case .inbox:
             guard let a = try? PairMessages.decodeInbox(plain, myScalar: myScalar, myHandle: myHandle), trust.isPinned(a.from) else { return true }
             routes.put(PeerRoute(inboxId: a.inboxId, relay: a.relay), for: a.from)
@@ -308,20 +319,23 @@ public final class PairingService {
             guard u.atMs > pinned.pinnedAtEpochMs else { return true }
             forget(u.from)
             onEvent(.unpaired(handle: u.from, name: pinned.name))
+        case .pqKey:
+            pq?.onMessage(plain)
         case .signal, .unknown:
             return false
         }
         return true
     }
 
-    /// Feed one PAIR frame accepted by the LAN listener. Only PAIR_REQ, PAIR_ACK and the unpair
-    /// notice are honoured on this path; anything else (including an inbox announcement) is dropped,
-    /// since the listener accepts connections from anyone on the network. The unpair notice is
-    /// tagged under a pair key, so only a paired device can produce one.
+    /// Feed one PAIR frame accepted by the LAN listener. Only PAIR_REQ, PAIR_ACK, the unpair notice
+    /// and (5.0) the post-quantum key message are honoured on this path; anything else (including an
+    /// inbox announcement) is dropped, since the listener accepts connections from anyone on the
+    /// network. The unpair notice and the key message are tagged under a pair key, so only a paired
+    /// device can produce one.
     public func onLanPair(_ sealed: Data) {
         guard let plain = open(sealed) else { return }
         switch PairMessages.kind(of: plain) {
-        case .pairRequest, .pairAck, .unpair: onSealedPlain(plain)
+        case .pairRequest, .pairAck, .unpair, .pqKey: onSealedPlain(plain)
         default: break
         }
     }
@@ -343,7 +357,12 @@ public final class PairingService {
     public func forget(_ peer: String) {
         try? trust.remove(peer)
         routes.remove(peer)
+        pq?.forget(peer)
     }
 
-    public func open(_ sealed: Data) -> String? { try? PairMessages.open(sealed, identity: identity) }
+    public func open(_ sealed: Data) -> String? {
+        var identities: [any AgeIdentity] = [identity]
+        if let pqIdentity { identities.append(pqIdentity.hybrid) }
+        return try? PairMessages.open(sealed, identities: identities)
+    }
 }

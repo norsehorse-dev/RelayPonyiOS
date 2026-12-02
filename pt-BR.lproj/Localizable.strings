@@ -363,3 +363,8 @@
 "Word codes go through the relay, so they are off while Local network only is on. Pair with a QR code instead." = "Os códigos de palavras passam pelo relay, então ficam desativados enquanto Somente rede local está ativado. Pareie com um código QR.";
 "NFC tags that send webhooks" = "Tags NFC que enviam webhooks";
 "My iPad" = "Meu iPad";
+
+/* 5.0: post-quantum keys */
+"Post-quantum key (fingerprint)" = "Chave pós-quântica (impressão digital)";
+"Post-quantum pairing" = "Pareamento pós-quântico";
+"Not post-quantum yet. It switches by itself once both devices have RelayPony 5." = "Ainda não é pós-quântico. Muda sozinho quando os dois dispositivos tiverem o RelayPony 5.";

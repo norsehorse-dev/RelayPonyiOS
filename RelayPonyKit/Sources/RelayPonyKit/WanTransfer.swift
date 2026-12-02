@@ -97,6 +97,10 @@ public final class WanTransfer: ObservableObject {
     /// requests and ACKs and inbox announcements, as plaintext. The app hands these to PairingService.
     public var onInboxMessage: (@MainActor (String) -> Void)?
 
+    /// 5.0: this device's hybrid identity (`AGE-SECRET-KEY-PQ-1...`), set by the app. With it,
+    /// sealed inbox messages open whether they were sealed to the age1 handle or the hybrid key.
+    public var pqIdentitySecret: String?
+
     /// Keep polling while the pair sheet is up.
     private var held = false
 
@@ -542,8 +546,11 @@ public final class WanTransfer: ObservableObject {
     /// One sealed payload from the handle queue or this device's inbox: open it, then dispatch on
     /// its plaintext prefix (section 6.1).
     private func handleSealed(_ bytes: Data, viaInbox: Bool, wan: PonyDirectWan) {
-        guard let identity = try? X25519Identity(ageIdentity: identitySecretKey),
-              let plain = try? PairMessages.open(bytes, identity: identity) else { return }
+        guard let identity = try? X25519Identity(ageIdentity: identitySecretKey) else { return }
+        // 5.0: a sealed message may be to this device's hybrid key (PROTOCOL_v4.md section 4).
+        var identities: [any AgeIdentity] = [identity]
+        if let pq = pqIdentitySecret.flatMap({ try? PqIdentity(secretString: $0) }) { identities.append(pq.hybrid) }
+        guard let plain = try? PairMessages.open(bytes, identities: identities) else { return }
         guard plain.hasPrefix(SealedSignal.prefix + "|") else {
             onInboxMessage?(plain)
             return

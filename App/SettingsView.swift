@@ -256,6 +256,14 @@ struct AdvancedView: View {
                         .font(.footnote.monospaced())
                         .textSelection(.enabled)
                 }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Post-quantum key (fingerprint)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text(LocalizedStringKey(service.pqFingerprint.isEmpty ? "unavailable" : service.pqFingerprint))
+                        .font(.footnote.monospaced())
+                        .textSelection(.enabled)
+                }
                 Button {
                     UIPasteboard.general.string = model.recipientHandle
                     service.notice = String(localized: "Copied to clipboard", bundle: .language)
@@ -314,6 +322,15 @@ struct AdvancedView: View {
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
                                     .truncationMode(.middle)
+                                if service.isPostQuantum(device.recipientHandle) {
+                                    Text("Post-quantum pairing")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                } else {
+                                    Text("Not post-quantum yet. It switches by itself once both devices have RelayPony 5.")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                             Spacer()
                             Menu {

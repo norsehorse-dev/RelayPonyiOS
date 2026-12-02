@@ -286,13 +286,19 @@ public enum PairMessages {
     }
 
     public static func open(_ sealed: Data, identity: any AgeIdentity) throws -> String {
+        try open(sealed, identities: [identity])
+    }
+
+    /// 5.0: open with every identity this device has (its X25519 key and its hybrid key), so a
+    /// message sealed to either one opens.
+    public static func open(_ sealed: Data, identities: [any AgeIdentity]) throws -> String {
         guard sealed.count <= maxSealedBytes else { throw PairingError.malformed("too large") }
-        let d = try Age.decrypt(ciphertext: sealed, identities: [identity])
+        let d = try Age.decrypt(ciphertext: sealed, identities: identities)
         guard let s = String(data: d, encoding: .utf8) else { throw PairingError.malformed("not text") }
         return s
     }
 
-    public enum Kind: Equatable { case signal, pairRequest, pairAck, inbox, unpair, unknown }
+    public enum Kind: Equatable { case signal, pairRequest, pairAck, inbox, unpair, pqKey, unknown }
 
     public static func kind(of plain: String) -> Kind {
         if plain.hasPrefix("RPS2|") { return .signal }
@@ -300,6 +306,7 @@ public enum PairMessages {
         if plain.hasPrefix("RPA1|") { return .pairAck }
         if plain.hasPrefix("RPI1|") { return .inbox }
         if plain.hasPrefix("RPU1|") { return .unpair }
+        if plain.hasPrefix("RPG1|") { return .pqKey }       // 5.0, PROTOCOL_v4.md section 4
         return .unknown
     }
 }

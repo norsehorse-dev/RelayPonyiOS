@@ -362,3 +362,8 @@
 "Word codes go through the relay, so they are off while Local network only is on. Pair with a QR code instead." = "単語コードはリレーを経由するため、「ローカルネットワークのみ」がオンの間は使えません。QRコードでペア設定してください。";
 "NFC tags that send webhooks" = "Webhook を送信する NFC タグ";
 "My iPad" = "私のiPad";
+
+/* 5.0: post-quantum keys */
+"Post-quantum key (fingerprint)" = "耐量子鍵 (フィンガープリント)";
+"Post-quantum pairing" = "耐量子ペアリング";
+"Not post-quantum yet. It switches by itself once both devices have RelayPony 5." = "まだ耐量子ではありません。両方のデバイスが RelayPony 5 になると自動で切り替わります。";
